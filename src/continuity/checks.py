@@ -44,10 +44,27 @@ def environment() -> dict[str, str]:
 
 def _binary(path: str) -> str:
     file = Path(path)
-    if not file.is_absolute() or not file.is_file() or file.suffix.lower() in {".cmd", ".bat"}:
+    if (
+        not file.is_absolute()
+        or not file.is_file()
+        or not os.access(file, os.X_OK)
+        or file.suffix.lower() in {".cmd", ".bat"}
+    ):
         raise Error("Use a regular executable. Windows command scripts are not accepted.")
     with file.open("rb") as stream:
         return hashlib.file_digest(stream, "sha256").hexdigest()
+
+
+def _identity(path: str) -> list[int]:
+    info = Path(path).stat()
+    return [
+        info.st_dev,
+        info.st_ino,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+        info.st_mode,
+    ]
 
 
 def configuration(argv: list[str], timeout: int, capture: bool, root: Path) -> Json:
@@ -70,17 +87,26 @@ def configuration(argv: list[str], timeout: int, capture: bool, root: Path) -> J
     program = os.path.abspath(program)
     if Path(program).resolve().is_relative_to(root) and not Path(argv[0]).is_absolute():
         raise Error("Explicitly name a checkout executable with its absolute path.")
+    identity = _identity(program)
+    fingerprint = _binary(program)
+    if identity != _identity(program):
+        raise Error("Check executable changed while registering. Review it and retry.")
     return {
         "argv": [program, *argv[1:]],
-        "binary": _binary(program),
+        "binary": fingerprint,
+        "identity": identity,
         "timeout": timeout,
         "capture": capture,
     }
 
 
-def validate(spec: Json, checksum: str | None) -> None:
+def validate(spec: Json, checksum: str | None, *, observation: bool = False) -> None:
     if checksum != digest(canonical(spec)) or not spec["argv"]:
         raise Error("Check configuration changed. Register the reviewed command again.")
+    # Views can use metadata for unchanged executables. Authorization and
+    # doctor always re-read the binary, even if the metadata is identical.
+    if observation and _identity(spec["argv"][0]) == spec.get("identity"):
+        return
     if _binary(spec["argv"][0]) != spec["binary"]:
         raise Error("Check executable changed. Register it again after review.")
 

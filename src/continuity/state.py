@@ -72,6 +72,7 @@ class State:
             "memory.relink",
             "policy.exclude",
             "task.update",
+            "failure",
         }:
             self.memory_revision = seq
         if kind == "memory.add":
@@ -200,7 +201,7 @@ class State:
     def previous(self, worktree: str) -> Json | None:
         return next((c for c in reversed(self.checkpoints) if c["worktree"] == worktree), None)
 
-    def run_views(self, worktree: str, snapshot: Json) -> list[Json]:
+    def run_views(self, worktree: str, snapshot: Json, invalid: set[str]) -> list[Json]:
         latest: dict[str, str] = {}
         result = []
         latest_by_task: dict[tuple[str, str], str] = {}
@@ -226,6 +227,8 @@ class State:
                     reasons.append("configuration-changed")
                     continue
                 if local:
+                    if name in invalid:
+                        reasons.append("invalid-check")
                     if run["task"]:
                         latest_by_task.setdefault((run["task"], name), run["outcome"])
                     if name in latest:
@@ -371,6 +374,15 @@ def memory_views(
                             "unapproved-dependency", "A prerequisite still needs review.", key, dep
                         )
                     )
+                elif (
+                    row["kind"] in {"task", "issue"}
+                    and upstream["kind"] in {"task", "issue"}
+                    and upstream["status"] != "verified"
+                ):
+                    reasons.append("unfinished:" + dep)
+                    issues.append(
+                        finding("blocked-dependency", "Prerequisite work is still open.", key, dep)
+                    )
             if row["status"] == "verified":
                 run = by_run.get(row["evidence"])
                 if not run or not run["current"] or run["task"] != key:
@@ -393,6 +405,14 @@ def memory_views(
         rows.append(row)
     rows.sort(key=lambda row: row["seq"])
     return rows, issues + contradictions(rows)
+
+
+def checkpoint_checks(runs: list[Json]) -> list[Json]:
+    return [
+        {"run": run["id"], "outcome": run["outcome"], "current": run["current"]}
+        for run in runs
+        if run["latest"]
+    ]
 
 
 def session_findings(

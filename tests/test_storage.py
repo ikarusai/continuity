@@ -5,7 +5,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
-from conftest import cli, codes, pending
+from conftest import cli, codes, pending, repo_at
 
 from continuity.base import Error, canonical, decode, regular, write_new
 from continuity.project import Project
@@ -50,7 +50,10 @@ def test_backup_and_recovery_revoke_commands(project):
     with pytest.raises(sqlite3.DatabaseError):
         project.status()
     assert project.store.recover(key) == len(events)
-    assert next(project.store.directory.glob("quarantine-*")).read_bytes() == b"damaged state"
+    quarantine = next(project.store.directory.glob("quarantine-*"))
+    assert quarantine.read_bytes() == b"damaged state"
+    if os.name != "nt":
+        assert quarantine.stat().st_mode & 0o077 == 0
     assert project.store.inspect()[:-1] == events
     assert "stale-evidence" in codes(project.status())
     with pytest.raises(Error, match="No checks"):
@@ -59,7 +62,11 @@ def test_backup_and_recovery_revoke_commands(project):
 
 def test_integrity_checks_and_triggers(project):
     with sqlite3.connect(project.store.path) as db:
-        for stmt in ("DELETE FROM events", "UPDATE events SET hash='other'"):
+        for stmt in (
+            "DELETE FROM events",
+            "UPDATE events SET hash='other'",
+            "INSERT OR REPLACE INTO events VALUES(1,'{}','other')",
+        ):
             with pytest.raises(sqlite3.IntegrityError):
                 db.execute(stmt)
         db.execute("DROP TRIGGER immutable_update")
@@ -172,3 +179,27 @@ def test_recovery_will_not_erase_a_future_version(project):
     db.close()
     with pytest.raises(Error, match="Unsupported"):
         project.store.recover(backup)
+
+
+def test_recovery_cannot_overwrite_another_projects_healthy_database(project, tmp_path):
+    backup = project.store.backup()
+    other = Project(repo_at(tmp_path / "second"))
+    other.store.init()
+    other.record("important", "task", "Local work in a different repository")
+    original = other.store.path.read_bytes()
+    project.store.path.write_bytes(original)
+    with pytest.raises(Error, match="does not belong"):
+        project.store.recover(backup)
+    assert project.store.path.read_bytes() == original
+    assert not list(project.store.directory.glob("quarantine-*"))
+
+
+def test_unknown_future_event_contract_cannot_be_treated_as_corruption(project):
+    backup = project.store.backup()
+    with sqlite3.connect(project.store.path) as db:
+        db.execute("INSERT INTO events VALUES(2,?,?)", ('{"v":2}', "future"))
+    db.close()
+    original = project.store.path.read_bytes()
+    with pytest.raises(Error, match="Newer event"):
+        project.store.recover(backup)
+    assert project.store.path.read_bytes() == original

@@ -47,6 +47,7 @@ def test_review_relink_checkpoint_and_administration(repo, invoke, tmp_path):
     cli("history", "--limit", "0", code=2)
     cli("config", "--budget", "700")
     cli("exclude", "*.local")
+    cli("checkpoint", "--pending", "Check clock")
     assert "600 seconds" in cli("context").out
     path = tmp_path / "export.json"
     cli("handoff", "--json", "--to", "local", "--output", path)

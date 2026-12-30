@@ -10,7 +10,7 @@ from .base import Error, Json, canonical, digest
 from .git import Git
 from .legacy import read_brief
 from .privacy import Policy, private_terms, safe_id, scrub, suspicious
-from .state import KINDS, PROGRESS, State
+from .state import KINDS, PROGRESS, State, checkpoint_checks
 from .store import SCHEMA, Store, Transaction
 from .view import assess
 
@@ -103,18 +103,31 @@ class Project:
     def _policy(self, state: State) -> Policy:
         return Policy(state.patterns, self.git.ignored, self.terms)
 
-    def _view(self, state: State, policy: Policy) -> Json:
-        return assess(self.git, state, policy, self.git.snapshot(policy))
+    def _view(self, state: State, policy: Policy, registered: dict[str, Json]) -> Json:
+        invalid = set()
+        for (tree, name), checksum in state.configs.items():
+            if tree == self.git.worktree and checksum is not None:
+                try:
+                    checks.validate(registered.get(name, {}), checksum, observation=True)
+                except (Error, OSError):
+                    invalid.add(name)
+        return assess(self.git, state, policy, self.git.snapshot(policy), invalid)
 
     def status(self) -> Json:
         with self.store.transaction() as tx:
             state = State.replay(tx.events)
-        return self._view(state, self._policy(state))
+            registered = tx.checks()
+        return self._view(state, self._policy(state), registered)
 
     def doctor(self) -> Json:
         events = self.store.inspect()
         view = self.status()
-        warnings = [issue["code"] for issue in view["reviews"]]
+        warnings = [
+            issue["code"]
+            if issue["code"] != "invalid-check"
+            else "invalid-check:" + issue["ids"][0]
+            for issue in view["reviews"]
+        ]
         with self.store.transaction() as tx:
             state = State.replay(tx.events)
             specs = tx.checks()
@@ -122,7 +135,8 @@ class Project:
                 try:
                     checks.validate(spec, state.configs.get((self.git.worktree, name)))
                 except (Error, OSError):
-                    warnings.append("invalid-check:" + name)
+                    if "invalid-check:" + name not in warnings:
+                        warnings.append("invalid-check:" + name)
             if set(view["checks"]) != specs.keys():
                 warnings.append("missing-check-registration")
         return {
@@ -178,7 +192,7 @@ class Project:
                 # cannot retroactively authorize its downstream suggestions.
                 state.reviewed[key] = state.revision + 1
                 item["authority"] = "developer"
-                view = self._view(state, self._policy(state))
+                view = self._view(state, self._policy(state), tx.checks())
                 if any(r["id"] == key and r["review"] for r in view["records"]):
                     raise Error("Resolve stale evidence or prerequisites before accepting.")
             elif supersedes:
@@ -248,7 +262,7 @@ class Project:
             item = state.record(key, task=True)
             policy = self._policy(state)
             if status == "verified":
-                view = self._view(state, policy)
+                view = self._view(state, policy, tx.checks())
                 run = next((r for r in view["runs"] if r["id"] == evidence), None)
                 if (
                     not run
@@ -356,7 +370,7 @@ class Project:
             if session:
                 state.session(session, self.git.worktree)
             policy = self._policy(state)
-            view = self._view(state, policy)
+            view = self._view(state, policy, tx.checks())
             verified = {
                 r["id"]: r["evidence"] for r in view["records"] if r["status"] == "verified"
             }
@@ -378,11 +392,7 @@ class Project:
                         if r["state"] == "active"
                         and r["status"] in {"pending", "claimed", "failed"}
                     ],
-                    "checks": [
-                        {"run": r["id"], "outcome": r["outcome"], "current": r["current"]}
-                        for r in view["runs"]
-                        if r["latest"]
-                    ],
+                    "checks": checkpoint_checks(view["runs"]),
                     "reviews": sorted({r["code"] for r in view["reviews"]} - {"stale-checkpoint"}),
                 },
             )
@@ -497,17 +507,27 @@ class Project:
         for name, spec in plan.items():
             checks.validate(spec, state.configs.get((self.git.worktree, name)))
             results.append(checks.execute(name, spec, self.git.root, policy))
+        unchanged_executables = True
+        for name, spec in plan.items():
+            try:
+                checks.validate(
+                    spec, state.configs.get((self.git.worktree, name)), observation=True
+                )
+            except (Error, OSError):
+                unchanged_executables = False
         with self.store.transaction() as tx:
             fresh = State.replay(tx.events)
             if run_id not in fresh.runs or tx.events[event["seq"] - 1]["hash"] != event["hash"]:
                 raise Error("History changed during verification. Discarding this run.")
             current_policy = self._policy(fresh)
             after = self.git.snapshot(current_policy)
+            registered = tx.checks()
             stable = (
-                before["stamp"] == after["stamp"]
+                unchanged_executables
+                and before["stamp"] == after["stamp"]
                 and state.patterns == fresh.patterns
                 and all(
-                    tx.checks().get(k) == v
+                    registered.get(k) == v
                     and fresh.config_updated.get((self.git.worktree, k))
                     == state.config_updated.get((self.git.worktree, k))
                     for k, v in plan.items()
@@ -553,8 +573,9 @@ class Project:
 
         with self.store.transaction() as tx:
             state = State.replay(tx.events)
+            registered = tx.checks()
         policy = self._policy(state)
-        view = self._view(state, policy)
+        view = self._view(state, policy, registered)
         return view, compile_bundle(view, task, policy=policy, **options)
 
     def bundle(self, task: str, **options):

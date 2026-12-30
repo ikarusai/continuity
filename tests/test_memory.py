@@ -144,3 +144,39 @@ def test_relink_preserves_history_and_handles_later_dependency_order(project):
     assert project.store.inspect()[2]["data"]["depends_on"] == ["base"]
     project.record("third", "requirement", "Third", developer=True, supersedes="revision")
     assert {r["ids"][0] for r in project.status()["reviews"]} == {"work", "dependent"}
+
+
+def test_unchanged_git_cannot_hide_stale_memory_or_test_evidence(project):
+    pending(project)
+    first = project.checkpoint(note="Continue yesterday's approach")
+    project.record("rule", "constraint", "Do not use floats", developer=True)
+    view = project.status()
+    assert first["data"]["git"] == view["git"]
+    assert "stale-checkpoint" in codes(view)
+    assert any("memory" in i["message"] for i in view["reviews"])
+    bundle = project.bundle("expiry")
+    assert bundle.document["checkpoint"] == "stale"
+    assert any(
+        i["kind"] == "checkpoint" and i["status"] == "stale" for i in bundle.document["items"]
+    )
+    project.checkpoint()
+    assert project.bundle("expiry").document["checkpoint"] == "matching"
+    project.verify(approved=True)
+    assert any("evidence changed" in i["message"] for i in project.status()["reviews"])
+    project.checkpoint()
+    assert "stale-checkpoint" not in codes(project.status())
+
+
+def test_unfinished_work_is_an_explicit_blocker_for_dependant_tasks(project):
+    initial = pending(project)
+    project.record("publish", "task", "Finalize docs", depends_on=["boundary"])
+    passing = project.verify(task="publish", approved=True)
+    assert "blocked-dependency" in codes(project.status())
+    with pytest.raises(Error, match="prerequisites"):
+        project.task("publish", "verified", evidence=passing["run"])
+    project.task("boundary", "verified", evidence=initial["run"])
+    project.relink("publish", ["boundary"], "Boundary now verified", approved=True)
+    passing = project.verify(task="publish", approved=True)
+    project.task("publish", "verified", evidence=passing["run"])
+    assert project.status()["tasks"]["verified"] == 2
+    assert not codes(project.status())

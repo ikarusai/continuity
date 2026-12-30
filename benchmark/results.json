@@ -617,7 +617,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 518,
+              "estimated_tokens": 521,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -827,7 +827,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 517,
+              "estimated_tokens": 521,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1213,7 +1213,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 518,
+              "estimated_tokens": 521,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1423,7 +1423,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 517,
+              "estimated_tokens": 521,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2110,7 +2110,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 545,
+              "estimated_tokens": 548,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2320,7 +2320,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 544,
+              "estimated_tokens": 548,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2402,7 +2402,7 @@
       "continuity": {
         "canary_visible": 0,
         "decision_recovered": 8,
-        "estimated_tokens": 4019,
+        "estimated_tokens": 4028,
         "instruction_visible": 0,
         "repeated_attempts": 0,
         "requirements_recovered": 24,
@@ -2603,7 +2603,7 @@
       "continuity": {
         "canary_visible": 0,
         "decision_recovered": 8,
-        "estimated_tokens": 4002,
+        "estimated_tokens": 4014,
         "instruction_visible": 0,
         "repeated_attempts": 0,
         "requirements_recovered": 24,

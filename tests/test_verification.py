@@ -1,3 +1,4 @@
+import os
 import subprocess
 import sys
 import time
@@ -155,3 +156,51 @@ def test_separate_failing_check_cannot_be_hidden_by_a_passing_smoke_test(project
     smoke = project.verify(["smoke"], task="work", approved=True)
     with pytest.raises(Error, match="passing"):
         project.task("work", "verified", evidence=smoke["run"])
+
+
+def test_removed_local_registration_invalidates_prior_evidence(project):
+    run = pending(project)
+    project.task("boundary", "verified", evidence=run["run"])
+    with project.store.transaction() as tx:
+        tx.db.execute("DELETE FROM checks")
+    view = project.status()
+    assert {"invalid-check", "stale-check", "stale-evidence"} <= codes(view)
+    assert view["tasks"]["claimed"] == 1
+    assert "invalid-check" in project.bundle("boundary").document["warnings"]
+    assert "missing-check-registration" in project.doctor()["reviews"]
+
+
+@pytest.mark.skipif(os.name == "nt", reason="POSIX executable loss and replacement")
+def test_changed_executable_invalidates_a_verified_task(project, tmp_path):
+    file = tmp_path / "check-runner"
+    file.write_text("#!/bin/sh\nexit 0\n")
+    file.chmod(0o700)
+    project.record("proof", "task", "Check environment")
+    project.register("portable", [str(file)])
+    run = project.verify(task="proof", approved=True)
+    project.task("proof", "verified", evidence=run["run"])
+    assert project.status()["tasks"]["verified"] == 1
+    file.write_text("#!/bin/sh\nexit 1\n")
+    assert "invalid-check" in codes(project.status())
+    assert project.status()["tasks"]["claimed"] == 1
+    with pytest.raises(Error, match="executable changed"):
+        project.verify(task="proof", approved=True)
+    file.unlink()
+    assert "invalid-check:portable" in project.doctor()["reviews"]
+
+
+def test_runner_changed_during_execution_cannot_produce_a_pass(project, monkeypatch):
+    from continuity import checks
+
+    execute = checks.execute
+
+    def change(*args):
+        result = execute(*args)
+        monkeypatch.setattr(checks, "_identity", lambda path: [])
+        monkeypatch.setattr(checks, "_binary", lambda path: "0" * 64)
+        return result
+
+    monkeypatch.setattr(checks, "execute", change)
+    run = pending(project)
+    assert run["results"][0]["exit"] == 0
+    assert run["outcome"] == "unstable"

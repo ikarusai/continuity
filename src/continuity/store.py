@@ -17,16 +17,24 @@ from .base import Error, Json, canonical, decode, digest, regular, sync_director
 
 SCHEMA = 2
 GENESIS = "0" * 64
+REPLACE_GUARD = """CREATE TRIGGER IF NOT EXISTS immutable_replace BEFORE INSERT ON events
+       WHEN EXISTS(SELECT 1 FROM events WHERE seq = NEW.seq)
+       BEGIN SELECT RAISE(ABORT,'immutable event'); END"""
 DDL = (
     "CREATE TABLE events (seq INTEGER PRIMARY KEY, entry TEXT NOT NULL, hash TEXT NOT NULL)",
     """CREATE TRIGGER immutable_update BEFORE UPDATE ON events
        BEGIN SELECT RAISE(ABORT,'immutable event'); END""",
     """CREATE TRIGGER immutable_delete BEFORE DELETE ON events
        BEGIN SELECT RAISE(ABORT,'immutable event'); END""",
+    REPLACE_GUARD,
 )
 V2 = """CREATE TABLE checks (
     worktree TEXT NOT NULL, name TEXT NOT NULL, spec TEXT NOT NULL,
     PRIMARY KEY(worktree, name))"""
+
+
+class _Incompatible(Error):
+    """A different project or event contract must not be mistaken for local corruption."""
 
 
 def state_home() -> Path:
@@ -115,6 +123,8 @@ def _read(db: sqlite3.Connection, project: str) -> list[Json]:
     prev = GENESIS
     for seq, text, checksum in db.execute("SELECT seq, entry, hash FROM events ORDER BY seq"):
         item = decode(text)
+        if isinstance(item, dict) and type(item.get("v")) is int and item["v"] > 1:
+            raise _Incompatible("Newer event version. Upgrade Continuity before recovering.")
         if (
             not isinstance(item, dict)
             or item.keys() != {"v", "seq", "time", "worktree", "type", "data", "prev"}
@@ -129,8 +139,10 @@ def _read(db: sqlite3.Connection, project: str) -> list[Json]:
             raise Error(f"Damaged event at position {seq}. Inspect local backups.")
         events.append({**item, "hash": checksum})
         prev = checksum
-    if not events or events[0]["type"] != "init" or events[0]["data"].get("project") != project:
-        raise Error("This event history does not belong to the current Git repository.")
+    if not events or events[0]["type"] != "init":
+        raise Error("Missing initial event. Inspect local backups.")
+    if events[0]["data"].get("project") != project:
+        raise _Incompatible("This event history does not belong to the current Git repository.")
     return events
 
 
@@ -286,6 +298,7 @@ class Store:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute(V2)
+                db.execute(REPLACE_GUARD)
                 db.execute(f"PRAGMA user_version={SCHEMA}")
                 Transaction(db, self.worktree, events).append(
                     "migration", {"from": 1, "to": SCHEMA}
@@ -315,6 +328,8 @@ class Store:
                         sqlite3.SQLITE_NOTADB,
                     ):
                         raise
+                except _Incompatible:
+                    raise
                 except Error:
                     if live_version not in (1, SCHEMA):
                         raise
@@ -339,7 +354,12 @@ class Store:
                         "recovery", {"through": len(saved)}
                     )
                 if self.path.exists():
-                    shutil.copyfile(self.path, self.directory / f"quarantine-{tag}")
+                    dest = self.directory / f"quarantine-{tag}"
+                    fd = os.open(dest, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+                    with os.fdopen(fd, "wb") as out, self.path.open("rb") as original:
+                        shutil.copyfileobj(original, out)
+                        out.flush()
+                        os.fsync(out.fileno())
                 for suffix in ("-journal", "-shm", "-wal"):
                     sidecar = self.directory / (self.path.name + suffix)
                     if sidecar.exists() or sidecar.is_symlink():

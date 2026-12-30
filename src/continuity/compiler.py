@@ -138,7 +138,11 @@ def candidates(view: Json):
             continue
         details = [checkpoint["note"], *checkpoint["pending"]]
         if any(details):
-            status = "stale" if checkpoint["git"]["stamp"] != view["git"]["stamp"] else "recorded"
+            status = (
+                "stale"
+                if any(r["code"] == "stale-checkpoint" for r in view["reviews"])
+                else "recorded"
+            )
             yield item(
                 64,
                 "checkpoint",
@@ -227,7 +231,9 @@ def compile_bundle(
     )
     checkpoint = "none"
     if previous:
-        checkpoint = "matching" if previous["git"]["stamp"] == view["git"]["stamp"] else "stale"
+        checkpoint = (
+            "stale" if any(r["code"] == "stale-checkpoint" for r in view["reviews"]) else "matching"
+        )
     document = {
         "schema": SCHEMA,
         "to": target.name,

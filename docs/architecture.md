@@ -57,6 +57,7 @@ A snapshot fails closed on a visible changed link, unsupported byte encoding, mo
 - A requirement, decision, constraint, dependency or convention is a suggestion until an explicit developer action. Tasks and issues can be entered by an agent. All imported records start as suggestions.
 - An accepted replacement names an active record of the same kind. The previous choice and its rejected alternatives remain in history. Shared topic values and narrow opposite-wording checks produce review findings. They cannot resolve semantic ambiguity.
 - Changes to a prerequisite propagate a review requirement through the dependency graph. Revisit prerequisites in order. Use `relink` after checking the current assumptions. This preserves the previous edges and reason in history.
+- Work depending on an unfinished task or issue is blocked. A new memory event, reported failure or change in the latest test evidence can make a checkpoint stale even when Git has not moved.
 - Sessions declare file scope. Continuity intersects open session scopes and compares local changes with the actual dirty paths of linked worktrees that have an open session. Ancestry distinguishes a different revision from unknown or divergent histories. Unregistered editors may still race with you.
 - Commands that accept `--at` perform compare-and-append against the project event number. A Git edit and a project event are different changes. Check both when resuming.
 
@@ -77,7 +78,9 @@ sequenceDiagram
     P->>S: Validate again and append task.update
 ```
 
-Checks run outside the database lock. A process exit after the start event leaves an unfinished run. An observed change to the task, registration, path policy or Git stamp during execution produces an unstable run. A pass requires all selected processes to exit zero. The engine compares prior check names, command digests, snapshot and output hashes. Timings or runner-specific output can change those hashes.
+Checks run outside the database lock. A process exit after the start event leaves an unfinished run. An observed change to the task, registration, executable, path policy or Git stamp during execution produces an unstable run. A pass requires all selected processes to exit zero. The engine compares prior check names, command digests, snapshot and output hashes. Timings or runner-specific output can change those hashes.
+
+Registration records an executable digest and filesystem identity. Status uses metadata for unchanged executables and compares content when that identity changes. A missing registration, missing executable or changed executable invalidates linked evidence. An authorization or full doctor check always re-reads the executable. This does not cover external libraries or scripts supplied as arguments.
 
 To mark work verified, the linked run must cover that task after its latest update, in this worktree, under current registrations and on the same observable snapshot. A more recent failed or unfinished check can invalidate earlier evidence. A separate passing smoke check cannot hide a still-failing check for the task. Review flags on prerequisites can also prevent completion. If evidence becomes stale, the current view downgrades completion to claimed and preserves the historical event. A developer decides whether the selected checks adequately cover the task.
 

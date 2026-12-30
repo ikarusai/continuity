@@ -12,7 +12,7 @@ continuity history --limit 20
 continuity status --json
 ```
 
-Initialization is idempotent. Status refreshes Git evidence and returns 0 for a readable view. Use `status --strict` to return 1 on review findings. Open work alone is ordinary progress. Doctor checks SQLite, the event chain, check registrations, executable bindings, worktrees, active findings, backups and available local adapters. It does not authenticate a provider or run tests.
+Initialization is idempotent. Status refreshes Git evidence and returns 0 for a readable view. Use `status --strict` to return 1 on review findings. Open work alone is ordinary progress. Doctor checks SQLite, the event chain, check registrations, executable bindings, worktrees, active findings, backups and available local adapters. It does not authenticate a provider or run tests. Use `doctor --state-dir` to locate private local state, even if the database is damaged.
 
 `--at N` on a versioned write rejects stale state when the current event number differs from N. Use the `revision` in the latest status. This guard is useful when two agents operate concurrently.
 
@@ -41,6 +41,8 @@ Alternatively, `continuity review shorter dismiss --yes` declines a suggestion. 
 
 Use the same `--topic` with different normalized `--value` strings to detect disagreements. Without a value the comparison uses the recorded text. A narrow second check compares simple positive and negative statements. Treat these flags as review prompts.
 
+Tasks and issues can depend on other tasks or issues. Finish the prerequisite, inspect its evidence and explicitly review the dependent task with `relink` before closing it. A changed or missing check executable can invalidate completion.
+
 ## Record progress and replay evidence
 
 ```sh
@@ -66,6 +68,8 @@ continuity session end editor-1
 After making the edit, run `continuity verify unit --task cutoff --yes` again. Then use `continuity task cutoff verified --evidence run-N`, replacing `run-N` with the new ID. A passing result must follow the task's latest update. Failed, unfinished, wrong-task, stale and unstable runs cannot close the task. Other outstanding failures recorded for the same task must be resolved. A human decides whether the check covers the requirement.
 
 `continuity checkpoint --milestone cutoff` accepts currently verified tasks. Omit `--milestone` to include all current verified tasks. Free-form notes and pending items are labeled as reported context. Checkpoints do not stage, commit, revert or modify tracked project files.
+
+Save another checkpoint after reviewing changes to Git, project memory or the latest test evidence. Otherwise a subsequent handoff marks the previous checkpoint stale.
 
 A session stays open until ended. Refresh its base with a checkpoint after reviewing changes. `session end ID --other-worktree` explicitly closes an abandoned linked session. Session scope is advisory. Never use it as an exclusive file lock.
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from .base import Json
 from .git import Git
 from .privacy import Policy
-from .state import ACTIVE, State, finding, memory_views, session_findings
+from .state import ACTIVE, State, checkpoint_checks, finding, memory_views, session_findings
 
 PROSE = {
     "detail",
@@ -83,10 +83,10 @@ def public_view(policy: Policy, payload: Json) -> Json:
     return clean(payload)
 
 
-def assess(git: Git, state: State, policy: Policy, snapshot: Json) -> Json:
+def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[str]) -> Json:
     wt = git.worktree
     previous = state.previous(wt)
-    runs = state.run_views(wt, snapshot)
+    runs = state.run_views(wt, snapshot, invalid)
     dirty = {f["path"] for f in snapshot["files"]}
     stale_legacy = set()
     for row in state.records.values():
@@ -98,6 +98,8 @@ def assess(git: Git, state: State, policy: Policy, snapshot: Json) -> Json:
         ):
             stale_legacy.add(row["id"])
     rows, issues = memory_views(state, runs, stale_legacy)
+    for name in sorted(invalid):
+        issues.append(finding("invalid-check", "Review and register this command again.", name))
     registered = git.registered_trees()
     heads = {key: row[1] for key, row in registered.items()}
     issues += session_findings(state, wt, snapshot, heads, git.ancestry)
@@ -123,8 +125,22 @@ def assess(git: Git, state: State, policy: Policy, snapshot: Json) -> Json:
                         paths=shared,
                     )
                 )
-    if previous and previous["git"]["stamp"] != snapshot["stamp"]:
-        issues.append(finding("stale-checkpoint", "Git state changed since the last checkpoint."))
+    if previous:
+        changed = []
+        if previous["git"]["stamp"] != snapshot["stamp"]:
+            changed.append("Git state")
+        if previous["seq"] < state.memory_revision:
+            changed.append("project memory")
+        if previous["checks"] != checkpoint_checks(runs):
+            changed.append("test evidence")
+        if changed:
+            scope = ", ".join(changed)
+            issues.append(
+                finding(
+                    "stale-checkpoint",
+                    scope[0].upper() + scope[1:] + " changed since the last checkpoint.",
+                )
+            )
     if snapshot["restricted_tracked"]:
         issues.append(
             finding("incomplete-scope", "Restricted tracked changes prevent verification.")
