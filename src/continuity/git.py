@@ -271,26 +271,34 @@ class Git:
         scope = {"head": head, "branch": branch, "files": files, "restricted_tracked": incomplete}
         return {**scope, "stamp": digest(canonical(scope))}
 
-    def changed_since(self, commit: str, paths: list[str], head: str | None) -> bool:
-        if self.ancestry(commit, head) not in {"same", "behind"}:
-            return True
+    def changed_paths_since(self, commit: str, paths: list[str], head: str | None) -> set[str]:
+        """Resolve ancestry once, then compare only the selected file and directory anchors."""
         if head == commit or not paths:
-            return False
-        return any(
-            self.git(
+            return set()
+        if self.ancestry(commit, head) not in {"same", "behind"}:
+            return set(paths)
+        changed: set[str] = set()
+        for n in range(0, len(paths), 32):
+            group = paths[n : n + 32]
+            raw = self.git(
                 "diff-tree",
                 "--no-commit-id",
                 "--no-ext-diff",
                 "--no-textconv",
                 "--no-renames",
-                "--quiet",
+                "--name-only",
+                "-z",
                 "-r",
                 commit,
                 head,
                 "--",
-                *paths[n : n + 32],
+                *group,
                 options=("--literal-pathspecs",),
-                ok=(0, 1),
-            ).returncode
-            for n in range(0, len(paths), 32)
-        )
+            ).stdout
+            for name in _decode(raw).split("\0"):
+                if name:
+                    changed.update(p for p in group if name == p or name.startswith(p + "/"))
+        return changed
+
+    def changed_since(self, commit: str, paths: list[str], head: str | None) -> bool:
+        return bool(self.changed_paths_since(commit, paths, head))

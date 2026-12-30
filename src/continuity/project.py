@@ -240,6 +240,12 @@ class Project:
             policy = self._policy(state)
             head = self.git.ref()[0]
             entries = read_brief(path, head)
+            policy.consider(path for row in entries for path in row["paths"])
+            policy.prepare(
+                policy.mask(scrub(row["text"]))
+                for row in entries
+                if len(row["text"]) <= 2000 and not suspicious(row["text"])
+            )
             for row in entries:
                 _record(tx, state, policy, **row)
             if head != self.git.ref()[0]:

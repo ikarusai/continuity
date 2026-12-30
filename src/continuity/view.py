@@ -83,20 +83,37 @@ def public_view(policy: Policy, payload: Json) -> Json:
     return clean(payload)
 
 
+def _changed_anchors(
+    git: Git, state: State, policy: Policy, dirty: set[str], head: str | None
+) -> set[str]:
+    """Group legacy records to avoid launching Git separately for every entry."""
+    anchored = [r for r in state.records.values() if r["state"] == ACTIVE and r["legacy"]]
+    policy.consider(path for row in anchored for path in row["paths"])
+    by_commit: dict[str, list[Json]] = {}
+    stale = set()
+    for row in anchored:
+        anchor = row["legacy"]
+        if (
+            anchor["review"]
+            or dirty.intersection(row["paths"])
+            or any(not policy.allow(path) for path in row["paths"])
+        ):
+            stale.add(row["id"])
+        elif anchor["commit"] != head:
+            by_commit.setdefault(anchor["commit"], []).append(row)
+    for commit, records in by_commit.items():
+        paths = sorted({path for row in records for path in row["paths"]})
+        changed = git.changed_paths_since(commit, paths, head)
+        stale.update(row["id"] for row in records if changed.intersection(row["paths"]))
+    return stale
+
+
 def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[str]) -> Json:
     wt = git.worktree
     previous = state.previous(wt)
     runs = state.run_views(wt, snapshot, invalid)
     dirty = {f["path"] for f in snapshot["files"]}
-    stale_legacy = set()
-    for row in state.records.values():
-        anchor = row["legacy"]
-        if anchor and (
-            anchor["review"]
-            or dirty.intersection(row["paths"])
-            or git.changed_since(anchor["commit"], row["paths"], snapshot["head"])
-        ):
-            stale_legacy.add(row["id"])
+    stale_legacy = _changed_anchors(git, state, policy, dirty, snapshot["head"])
     rows, issues = memory_views(state, runs, stale_legacy)
     for name in sorted(invalid):
         issues.append(finding("invalid-check", "Review and register this command again.", name))

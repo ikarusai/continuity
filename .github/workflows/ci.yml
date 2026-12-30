@@ -80,6 +80,7 @@ jobs:
       - run: uv run --frozen python benchmark/run.py --check
       - run: uv run --frozen python benchmark/run.py --extended --check
       - run: uv run --frozen python benchmark/long_run.py --check
+      - run: uv run --frozen python benchmark/scale.py --records 1000
       - name: Reproduce and exercise release candidates
         run: |
           uv run --frozen python scripts/build.py

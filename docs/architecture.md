@@ -48,6 +48,8 @@ For a snapshot the Git adapter reads HEAD and the symbolic branch, obtains [mach
 
 The snapshot stamp covers the revision, branch, restricted tracked change flag and ordered file list. Each file includes porcelain XY status, a digest of its staged mode, object IDs and stages, plus its current content digest and executable bit or a deletion marker. This catches two edits with identical short status. A clean tracked file needs no additional content read by Continuity. Git may do its own stat and content checks.
 
+For imported briefs, the view groups active anchors by commit. It tests ancestry once per distinct revision and requests changed names in literal path batches of up to 32. A changed, unavailable or newly restricted anchor requires review. See the [scale measurements](../benchmark/README.md#scaling-imported-history).
+
 The adapter uses [Git ignore rules](https://git-scm.com/docs/git-check-ignore), including `--no-index` for tracked paths, plus the built-in and project policies. It skips submodule internals and relies on the local Git index, including sparse or assume-unchanged settings. It cannot attest to files outside that scope, ignored build inputs, external dependencies, the test environment or transient edits reverted before recapture.
 
 A snapshot fails closed on a visible changed link, unsupported byte encoding, more than 4,096 changed entries, a file over 32 MiB, or more than 128 MiB of eligible changed file content. A restricted tracked change sets an incomplete-scope warning and prevents verification. Narrow the change or review the policy. A snapshot is a point-in-time observation. Nothing locks the working tree against other editors.

@@ -65,6 +65,17 @@ There are two unique requirements, a superseded choice and a known failed approa
 
 The Switchyard reader looks for the recorded attempt, without replaying missing attempts. Each final exit is independently checked. Using the recorded description is easier than recognizing a paraphrase. Neither project is a held-out test. Development used these fixtures to improve ranking, including an early case where a claim displaced a test exit. All counts are for this candidate after those changes.
 
+## Scaling imported history
+
+A separate [scale harness](scale.py) creates one module and a separate anchored work record per entry at a single Git revision. It measures the import, an unchanged status and an 800-estimated-token handoff after an empty commit. It then commits a change to just one module and checks that only the corresponding record needs review.
+
+| Records | Import | Unchanged status | Handoff after commit | Ancestry queries | File comparisons in batches |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 400 | 0.098 s | 0.126 s | 0.272 s | 1 | 13 |
+| 1,000 | 0.151 s | 0.197 s | 0.539 s | 1 | 32 |
+
+These [individual observations](scale-results.json) were collected on macOS 26.7.3 ARM64 with Python 3.12.13 and Git 2.54.0. Timings exclude repository creation. The Git call columns refer to the handoff after the empty commit. Both handoffs used 797 estimated tokens and retained the requested record. Elapsed times depend on machine load, filesystem and history shape. Many unique anchor commits require additional queries. The harness checks correctness without setting a timing threshold.
+
 ## Reproduce
 
 Run from a clean trusted checkout with Git on PATH. Clear any personal redaction settings for these **synthetic** runs. The harness creates temporary repositories, private databases and child Python processes. It needs no service, credentials or model weights.
@@ -74,6 +85,8 @@ uv sync --frozen --python 3.12
 uv run --frozen python benchmark/run.py --check
 uv run --frozen python benchmark/run.py --extended --check
 uv run --frozen python benchmark/long_run.py --check
+uv run --frozen python benchmark/scale.py --records 400
+uv run --frozen python benchmark/scale.py --records 1000
 ```
 
 Use `--json` to print the full report. To inspect one Gatehouse limit, use `uv run --frozen python benchmark/run.py --extended --budget 384 --json`. The `--check` option compares the entire decoded report with the stored measurements. Investigate a difference before refreshing data. A change to Git output, the fixture source, formatting, the reader or ranking may affect results.
