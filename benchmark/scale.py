@@ -15,12 +15,14 @@ from continuity.example import fixture, git
 from continuity.project import Project
 
 
-def workload(root: Path, count: int, *, history: bool = False) -> tuple[Project, dict]:
+def workload(
+    root: Path, count: int, *, history: bool = False, folder: str = "src"
+) -> tuple[Project, dict]:
     repo = root / "scale"
     fixture(repo)
-    (repo / "src").mkdir()
+    (repo / folder).mkdir()
     for n in range(count):
-        name = f"src/job{n}.py"
+        name = f"{folder}/job{n}.py"
         (repo / name).write_text(f"VALUE = {n}\n")
         if history:
             git(repo, "add", "--", name)
@@ -28,10 +30,10 @@ def workload(root: Path, count: int, *, history: bool = False) -> tuple[Project,
     if history:
         commits = git(repo, "rev-list", "--reverse", "HEAD").splitlines()[1:]
         for n in range(5, count, 20):
-            (repo / f"src/job{n}.py").write_text("VALUE = -1\n")
+            (repo / folder / f"job{n}.py").write_text("VALUE = -1\n")
         git(repo, "commit", "-qam", "Change every twentieth module starting at 5")
     else:
-        git(repo, "add", "--", "src")
+        git(repo, "add", "--", folder)
         git(repo, "commit", "-qm", "Add synthetic modules")
     project = Project(repo)
     project.store.init()
@@ -43,7 +45,7 @@ def workload(root: Path, count: int, *, history: bool = False) -> tuple[Project,
                 "id": f"record-{i}",
                 "kind": "work",
                 "text": f"Review the scheduler deadline for module {i}.",
-                "paths": [f"src/job{i}.py"],
+                "paths": [f"{folder}/job{i}.py"],
                 "depends_on": [],
                 "commit": commits[i] if history else head,
                 "status": "unchanged",

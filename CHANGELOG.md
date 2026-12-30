@@ -17,6 +17,7 @@ First standalone candidate for the local Continuity CLI.
 
 - Batch Git comparisons across recent revisions and share ancestry checks between sessions during a single read.
 - Skip repeated comparisons between matching rules and between sessions with disjoint file scopes. Preserve every warning and its position in the handoff ranking.
+- Batch ignore checks after private terms change and reuse filtered prose within a view while the set of hidden paths is unchanged.
 - Add a [paired CLI benchmark](benchmark/README.md#runtime-comparison) that checks output equivalence against a trusted earlier checkout.
 
 ### Compatibility

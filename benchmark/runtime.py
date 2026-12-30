@@ -21,7 +21,14 @@ from continuity.example import git
 from continuity.project import Project
 
 CANDIDATE = Path(__file__).resolve().parents[1] / "src"
-CASES = {"tasks": 1000, "revisions": 160, "sessions": 100, "rules": 1000}
+CASES = {
+    "tasks": 1000,
+    "revisions": 160,
+    "sessions": 100,
+    "rules": 1000,
+    "redaction": 160,
+    "generated": 1000,
+}
 FOCUS = ["--task", "record-39", "--budget", "800"]
 HANDOFF = ["handoff", "--to", "codex", "--json", *FOCUS]
 # Instrument an untimed status in each interpreter. The timed CLI runs have no hooks.
@@ -48,11 +55,16 @@ raise SystemExit(code)
 
 def seed(root: Path, case: str) -> tuple[Path, list[tuple[str, list[str]]]]:
     count = CASES[case]
-    project, brief = workload(root, count, history=case == "revisions")
+    folder = "Meridian" if case == "redaction" else "src"
+    project, brief = workload(root, count, history=case == "revisions", folder=folder)
     repo = project.git.root
     expected = []
     if case == "revisions":
         expected = [("legacy-review", [f"record-{i}"]) for i in range(5, count, 20)]
+    if case == "redaction":
+        for item in brief["entries"]:
+            item["text"] = "Review the scheduler deadline in " + item["paths"][0]
+            expected.append(("legacy-review", [item["id"]]))
     if case == "rules":
         exception = count // 2
         for i, entry in enumerate(brief["entries"]):
@@ -64,6 +76,13 @@ def seed(root: Path, case: str) -> tuple[Path, list[tuple[str, list[str]]]]:
     path = root / "brief.json"
     path.write_text(json.dumps(brief))
     project.import_brief(path, approved=True)
+    if case == "redaction":
+        (root / "terms.txt").write_text(folder.lower())
+    if case == "generated":
+        project.exclude("generated")
+        (repo / "generated").mkdir()
+        for i in range(4000):
+            (repo / "generated" / f"chunk{i:04}.js").write_text(f"const x = {i}\n")
     if case == "sessions":
         other = root / "linked"
         git(repo, "worktree", "add", "-qb", "other", str(other))
@@ -78,6 +97,9 @@ def seed(root: Path, case: str) -> tuple[Path, list[tuple[str, list[str]]]]:
 
 def invoke(repo: Path, source: Path, args: list[str], *, trace=False):
     env = {**os.environ, "PYTHONPATH": str(source)}
+    terms = repo.parent / "terms.txt"
+    if terms.exists():
+        env["CONTINUITY_REDACT_FILE"] = str(terms)
     entry = ["-c", TRACE] if trace else ["-m", "continuity"]
     command = [sys.executable, "-P", *entry, "--repo", str(repo), *args]
     start = perf_counter_ns()
@@ -98,6 +120,9 @@ def compare(root: Path, case: str, sources: dict[str, Path], pairs: int) -> dict
             raise SystemExit(f"Incorrect review set or ordering in {case} ({name}).")
         _, context, meter = invoke(repo, src, ["context", *FOCUS])
         _, handoff, stderr = invoke(repo, src, HANDOFF)
+        marker = {"redaction": b"meridian", "generated": b"generated/"}.get(case)
+        if marker and any(marker in data.lower() for data in (status, context, handoff)):
+            raise SystemExit(f"Private path exposed in {case} ({name}).")
         if len(handoff) > 800 * 4:
             raise SystemExit("Handoff exceeded the default estimate budget.")
         for key, output in [

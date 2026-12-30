@@ -52,6 +52,8 @@ For imported briefs, the view groups eligible file and directory anchors by comm
 
 The adapter uses [Git ignore rules](https://git-scm.com/docs/git-check-ignore), including `--no-index` for tracked paths, plus the built-in and project policies. It skips submodule internals and relies on the local Git index, including sparse or assume-unchanged settings. It cannot attest to files outside that scope, ignored build inputs, external dependencies, the test environment or transient edits reverted before recapture.
 
+When a new private term hides part of a historical path, the remaining fragment can look like another filename. The view batches Git ignore checks for those fragments. It applies each result as it reaches the field that exposed the fragment, preserving the order of replacements. Identical prose in a record and its timeline entry can share a filtered result within that view. Discovering another hidden name invalidates earlier results. The next assessment starts with a fresh path policy.
+
 A snapshot fails closed on a visible changed link, unsupported byte encoding, more than 4,096 changed entries, a file over 32 MiB, or more than 128 MiB of eligible changed file content. A restricted tracked change sets an incomplete-scope warning and prevents verification. Narrow the change or review the policy. A snapshot is a point-in-time observation. Nothing locks the working tree against other editors.
 
 ## Authority and conflict resolution

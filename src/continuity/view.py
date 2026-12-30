@@ -45,12 +45,13 @@ def _prepare(policy: Policy, payload: Json) -> None:
 
     collect(payload)
     policy.consider(paths)
-    policy.prepare(texts)
+    policy.prepare(texts, historical=True)
 
 
 def public_view(policy: Policy, payload: Json) -> Json:
     """Reapply today's path rules, including to older checkpoints and notes."""
     _prepare(policy, payload)
+    prose: dict[tuple[str, int], str] = {}
 
     def clean(value, key=""):
         if isinstance(value, dict):
@@ -77,7 +78,12 @@ def public_view(policy: Policy, payload: Json) -> Json:
         }:
             policy.guard_id(value)
         if key in PROSE and isinstance(value, str):
-            return policy.text(value, limit=16384)
+            # Records and timeline entries often repeat the same prose.
+            # A newly discovered hidden name invalidates all earlier answers.
+            lookup = (value, len(policy.hidden))
+            if lookup not in prose:
+                prose[lookup] = policy.text(value, limit=16384)
+            return prose[lookup]
         return value
 
     return clean(payload)

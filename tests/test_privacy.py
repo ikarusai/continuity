@@ -1,3 +1,4 @@
+import fnmatch
 import os
 import sys
 
@@ -5,7 +6,8 @@ import pytest
 from conftest import git
 
 from continuity.base import Error, canonical, write_new
-from continuity.privacy import Policy, restricted, scrub
+from continuity.privacy import BUILTIN, PRIVATE, Policy, restricted, scrub
+from continuity.view import public_view
 
 
 @pytest.mark.parametrize(
@@ -69,6 +71,19 @@ def test_assignment_masks_stop_at_line_boundary():
 )
 def test_deny_paths(path):
     assert restricted(path, ["personal", "docs/*.pdf"])
+
+
+def test_combined_builtin_globs_match_the_original_component_rules():
+    for glob in BUILTIN:
+        for part in (glob.upper(), glob.replace("*", "Sample"), glob.replace("*", ""), "a" + glob):
+            for path in (part, "dir/" + part, "dir/" + part + "/data", part + "/data"):
+                folded = path.casefold()
+                expected = any(
+                    fnmatch.fnmatchcase(s, g) for g in BUILTIN for s in [folded, *folded.split("/")]
+                )
+                assert restricted(path, ()) == expected
+    assert restricted("Parent/a/b.py", ["parent/a/"])
+    assert not restricted("parent/ab/b.py", ["parent/a/"])
 
 
 def test_ignored_restricted_and_new_rules_apply_to_history(repo, project):
@@ -210,6 +225,71 @@ def test_path_filter_batches_git_calls():
     assert {"a.txt", "b.md", "c.py"} <= set(calls[0])
     policy.text("a.txt and c.py")
     assert len(calls) == 1
+
+
+def test_batching_redacted_fragments_preserves_when_they_become_hidden():
+    calls = []
+
+    def ignored(paths):
+        calls.append(paths)
+        return {"job.py"}.intersection(paths)
+
+    policy = Policy([], ignored, ("client",))
+    records = [
+        {"text": "prejob.py"},
+        {"text": "Review client/job.py"},
+        {"text": "Review client/other.py"},
+        {"text": "prejob.py"},
+    ]
+    cleaned = public_view(policy, {"records": records})
+    assert calls == [["prejob.py"], ["job.py", "other.py"]]
+    assert [r["text"] for r in cleaned["records"]] == [
+        "prejob.py",
+        "Review [redacted]/[private file]",
+        "Review [redacted]/other.py",
+        "pre" + PRIVATE,
+    ]
+
+
+def test_new_private_term_batches_git_and_rechecks_ignore_rules(
+    repo, project, tmp_path, monkeypatch
+):
+    from continuity.project import Project
+
+    for i in range(6):
+        project.record(f"task-{i}", "task", f"Review Client/job{i}.py")
+    terms = tmp_path / "terms"
+    terms.write_text("client\n")
+    monkeypatch.setenv("CONTINUITY_REDACT_FILE", str(terms))
+    viewer = Project(repo)
+    original = viewer.git.ignored
+    calls = []
+
+    def traced(paths):
+        calls.append(paths)
+        return original(paths)
+
+    monkeypatch.setattr(viewer.git, "ignored", traced)
+    names = [f"job{i}.py" for i in range(6)]
+    status = viewer.status()
+    assert calls == [names]
+    assert "client" not in canonical(status).casefold()
+    assert "job1.py" in canonical(status)
+    (repo / ".gitignore").write_text("job1.py\n")
+    status = viewer.status()
+    assert calls == [names, [".gitignore"], names]
+    assert "job1.py" not in canonical(status)
+    assert "job2.py" in canonical(status)
+
+
+def test_hidden_names_are_reordered_when_a_longer_path_is_added():
+    policy = Policy(["*.txt"], lambda _: set())
+    policy.consider(["log.txt"])
+    assert policy.text("log.txt") == PRIVATE
+    policy.consider(["trace log.txt"])
+    assert policy.text("trace log.txt") == PRIVATE
+    with pytest.raises(Error, match="nonempty"):
+        policy.text("", required=True)
 
 
 @pytest.mark.parametrize("quote", ["", "'", '"', "\x60"])

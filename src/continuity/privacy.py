@@ -8,7 +8,7 @@ import os
 import re
 import unicodedata
 from collections.abc import Callable, Iterable
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
 from .base import Error, identifier, regular
 
@@ -43,6 +43,9 @@ BUILTIN = (
     ".ikarus-continuity.json",
     ".continuity",
 )
+# All built-ins are lowercase, slash-free globs. Compile them together once
+# and still check both the complete path and each component.
+_BUILTIN_GLOBS = re.compile("|".join(fnmatch.translate(glob) for glob in BUILTIN))
 _CONTROLS = re.compile(r"[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]")
 _PEM = re.compile(
     r"-----BEGIN [^-\r\n]{0,60}PRIVATE KEY-----.*?(?:-----END [^-\r\n]{0,60}PRIVATE KEY-----|\Z)",
@@ -145,8 +148,10 @@ def restricted(path: str, patterns: Iterable[str]) -> bool:
     if not valid_path(path):
         return True
     name = path.casefold()
-    parts = PurePosixPath(name).parts
-    for pattern in (*BUILTIN, *patterns):
+    parts = name.split("/")
+    if _BUILTIN_GLOBS.fullmatch(name) or any(map(_BUILTIN_GLOBS.fullmatch, parts)):
+        return True
+    for pattern in patterns:
         glob = pattern.casefold().rstrip("/")
         if "/" not in glob and any(fnmatch.fnmatchcase(part, glob) for part in parts):
             return True
@@ -179,6 +184,24 @@ def private_terms(root: Path) -> tuple[str, ...]:
     return tuple(sorted(values, key=lambda term: (-len(term), term)))
 
 
+def _file_candidates(text: str) -> Iterable[str]:
+    for name in _QUOTED.findall(text):
+        if ("." in name or "/" in name) and " " in name:
+            yield name
+    for match in _FILE_TOKEN.finditer(text):
+        name = match.group().rstrip(".")
+        yield name
+        # A pasted traceback can omit file quotes. Check a bounded window
+        # before the extension, without enumerating the tree.
+        if "." not in name or name.startswith("."):
+            continue
+        prefix = _FILE_PREFIX.search(text[max(0, match.start() - 512) : match.start()])
+        if prefix:
+            parts = prefix.group().split()
+            for i in range(len(parts)):
+                yield " ".join([*parts[i:], name])
+
+
 class Policy:
     def __init__(
         self,
@@ -192,6 +215,7 @@ class Policy:
         self.ignored = ignored
         self.cache: dict[str, bool] = {}
         self.hidden: set[str] = set()
+        self._ordered_hidden: list[str] = []
         self.prepared: set[str] = set()
 
     def mask(self, text: str) -> str:
@@ -203,18 +227,26 @@ class Policy:
                 "A private term matches a structural ID. Choose a different ID or review your term list."
             )
 
-    def consider(self, paths: Iterable[str]) -> None:
-        pending = sorted({p for p in paths if p not in self.cache})
+    def _precheck(self, paths: Iterable[str]) -> None:
+        """Batch visibility lookups without yet applying new names to prose."""
+        pending = sorted(p for p in paths if p not in self.cache)
+        if not pending:
+            return
         eligible = [p for p in pending if self.mask(p) == p and not restricted(p, self.patterns)]
         ignored = self.ignored(eligible) if eligible else set()
         visible = set(eligible) - ignored
         for path in pending:
             self.cache[path] = path in visible
-            if path not in visible and len(path) >= 3:
-                self.hidden.add(path)
+
+    def consider(self, paths: Iterable[str]) -> None:
+        names = set(paths)
+        self._precheck(names)
+        for path in sorted(p for p in names if not self.cache[p] and len(p) >= 3):
+            self.hidden.add(path)
 
     def allow(self, path: str) -> bool:
-        self.consider([path])
+        if not self.cache.get(path):
+            self.consider([path])
         return self.cache[path]
 
     def paths(self, paths: Iterable[str], *, strict: bool = False) -> list[str]:
@@ -225,42 +257,42 @@ class Policy:
             raise Error("Use at most 64 safe, non-ignored, repository-relative file paths.")
         return result
 
-    def prepare(self, texts: Iterable[str]) -> None:
+    def prepare(self, texts: Iterable[str], *, historical: bool = False) -> None:
         candidates = set()
+        masked = set()
         for text in texts:
             if text in self.prepared:
                 continue
             self.prepared.add(text)
-            candidates.update(
-                name
-                for name in _QUOTED.findall(text)
-                if ("." in name or "/" in name) and " " in name
-            )
-            for match in _FILE_TOKEN.finditer(text):
-                name = match.group().rstrip(".")
-                candidates.add(name)
-                # A pasted traceback can omit file quotes. Check a bounded
-                # window before the extension, without enumerating the tree.
-                if "." not in name or name.startswith("."):
-                    continue
-                prefix = _FILE_PREFIX.search(text[max(0, match.start() - 512) : match.start()])
-                if prefix:
-                    parts = prefix.group().split()
-                    candidates.update(" ".join([*parts[i:], name]) for i in range(len(parts)))
+            candidates.update(_file_candidates(text))
+            # A new private term may split old paths into unseen fragments.
+            # Precheck those together, but only activate them when text()
+            # reaches the corresponding field, preserving replacement order.
+            if historical and self.extra and self.extra.search(text):
+                clean = self.mask(scrub(text))
+                if clean != text and not suspicious(clean):
+                    masked.update(_file_candidates(clean))
         self.consider(candidates)
+        if masked:
+            self._precheck(masked)
 
     def text(self, value: str, *, limit: int = 2000, required: bool = False) -> str:
         if not isinstance(value, str) or len(value) > limit:
             raise Error(f"Use text up to {limit} characters.")
+        if not value and not required:
+            return ""
         clean = self.mask(scrub(value))
         if required and not clean:
             raise Error("Supply nonempty text.")
         if suspicious(clean):
             return "[quarantined instruction]"
-        self.prepare([clean])
+        if clean not in self.prepared:
+            self.prepare([clean])
         # Covers known structured paths containing spaces. Re-check new rules
         # even when the text predates the current exclusion policy.
-        for name in sorted(self.hidden, key=len, reverse=True):
+        if len(self._ordered_hidden) != len(self.hidden):
+            self._ordered_hidden = sorted(self.hidden, key=len, reverse=True)
+        for name in self._ordered_hidden:
             if name in clean:
                 clean = clean.replace(name, PRIVATE)
         return _FILE_TOKEN.sub(

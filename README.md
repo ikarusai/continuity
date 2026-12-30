@@ -93,6 +93,8 @@ In the longer eight-case run, the 560-token setting retained 24 of 24 required f
 
 A second fixture tests retrieval across 24 sessions and 12 related tasks in one module. See the [complete budget sweeps, raw measurements and limitations](benchmark/README.md). These are synthetic retrieval results. No model was evaluated.
 
+The [runtime comparison](benchmark/README.md#runtime-comparison) measures fresh CLI processes on six synthetic histories. It checks that status, context and handoffs remain byte-identical to the previous implementation and reports both macOS and Linux timings.
+
 ## Limits and roadmap
 
 - Automatic contradiction checks cover shared topic values, changed dependencies and simple opposite wording. A developer resolves ambiguity.

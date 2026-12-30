@@ -86,23 +86,29 @@ continuity handoff --to codex --json --task record-39 --budget 800
 
 Each case starts with a synthetic Git checkout and private event history shared by both versions. One untimed pass per version checks the expected review codes, IDs and order, then compares status JSON, text context, the JSON handoff and token reports byte for byte. Every timed handoff must also match. Eight pairs alternate which version goes first. Times are medians, with speedup calculated as the original median divided by the new median. Git calls are counted separately on an untimed status, including repository discovery.
 
-| Workload | Original median | New median | Speedup | Git calls, original → new | Review findings |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Revisions | 3,892.8 ms | 263.0 ms | **14.80×** | 330 → 16 | 8 |
-| Sessions | 2,777.4 ms | 227.6 ms | **12.20×** | 210 → 12 | 100 |
-| Rules | 1,843.2 ms | 367.7 ms | 5.01× | 10 → 10 | 999 |
-| Tasks | 260.5 ms | 259.0 ms | 1.01× | 10 → 10 | 0 |
+Times are in milliseconds. Each arrow goes from the earlier commit to the optimized source.
 
-All eight individual pairs exceeded 12× on the revisions workload and 11× on the sessions workload. The control changed by about 1.4 ms, within the variation between runs.
+| Workload | macOS medians | Speedup | Linux VM medians | Speedup | Git calls | Findings |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Revisions | 4,538.9 → 284.8 | 15.94× | 524.7 → 109.3 | 4.80× | 330 → 16 | 8 |
+| Sessions | 2,724.6 → 222.1 | 12.27× | 177.4 → 80.7 | 2.20× | 210 → 12 | 100 |
+| Redaction | 2,217.7 → 203.8 | 10.88× | 220.4 → 99.3 | 2.22× | 169 → 10 | 160 |
+| Rules | 1,773.2 → 242.4 | 7.32× | 2,049.6 → 137.8 | 14.88× | 10 → 10 | 999 |
+| Generated | 794.1 → 341.9 | 2.32× | 900.2 → 269.9 | 3.33× | 10 → 10 | 0 |
+| Tasks | 304.2 → 259.5 | 1.17× | 196.5 → 147.8 | 1.33× | 10 → 10 | 0 |
 
-The [individual samples and Git call counts](runtime-results.json) compare commit `8d23a7c` with the optimized Python sources on macOS 26.7.3 ARM64, CPython 3.12.13 and Apple Git 2.54.0. The report fingerprints the Python source trees. Fixture creation, import and the initial comparisons are outside the timed samples. The OS file cache can be warm.
+All eight macOS pairs exceeded 15× on the revisions workload and 11× on the sessions workload. Seven of eight exceeded 10× for redaction. On Linux, all eight pairs exceeded 14× for repeated rules. The results vary by platform, including the relative cost of launching Git. The tasks control captures work that needs no historical comparisons.
+
+The [macOS samples](runtime-results.json) use macOS 26.7.3 ARM64 with CPython 3.12.13 and Apple Git 2.54.0. The [Linux samples](runtime-linux.json) use an isolated Alpine 3.22.8 ARM64 VM with three virtual CPUs, 2 GiB of RAM, a memory-backed filesystem, CPython 3.12.16 and Git 2.49.1. Both compare commit `8d23a7c` with the same optimized Python sources. Each report includes source fingerprints. Fixture creation, import and the initial comparisons are outside the timings. The OS file cache can be warm. Compare versions within a given environment.
 
 - **Tasks** uses 1,000 distinct work records at the current revision. This control has no historical comparisons or conflicting rules.
 - **Revisions** adds a module in each of 160 successive commits, then changes eight of them in one commit. Each work record points to the commit that introduced its module. One recent-history walk and five comparisons replace 160 ancestry checks and 160 individual comparisons. All eight changed modules require review.
 - **Sessions** opens 100 disjoint scopes on a linked branch one commit ahead of the reader. One ancestry lookup serves the whole read. All 100 different-revision warnings remain.
 - **Rules** imports 1,000 file-specific requirements with matching wording except for one opposite instruction. The engine keeps all 999 contradictory pairs and skips comparisons between agreeing records.
+- **Redaction** adds a private term matching a directory after 160 records mention files inside it. The fragments left by masking take one Git ignore check, down from 160. All 160 affected records need review.
+- **Generated** adds 4,000 untracked files in an excluded directory alongside the 1,000 tasks. The harness checks that neither the private term nor the generated paths appear in the respective exports.
 
-These are synthetic workloads. Gains depend on the cost of starting Git, the distribution of revisions and how much work can be shared. Distinct old anchors outside the recent-history window still need separate checks. A history containing many actual conflicts still has to produce each warning. The results describe this CLI and machine, without a timing threshold in CI.
+These are synthetic workloads. Gains depend on the cost of starting Git, the distribution of revisions and how much work can be shared. Distinct old anchors outside the recent-history window still need separate checks. A history containing many actual conflicts still has to produce each warning. CI checks correctness and query counts. It has no wall-clock threshold.
 
 To repeat the comparison from a clone containing the original commit, use the locked environment below and a fresh directory for the baseline. The script runs code from both trees. Use only sources you trust.
 
@@ -112,7 +118,7 @@ git archive 8d23a7cb6134ef052140ba55815462557fcbd653 src/continuity | tar -x -C 
 uv run --frozen python benchmark/runtime.py --baseline "$baseline" --pairs 8
 ```
 
-Use `--case revisions`, `--case sessions`, `--case rules` or `--case tasks` for a single workload. On Windows, pass the path of a separate checkout of the original commit to `--baseline`.
+For one workload, append `--case` followed by `revisions`, `sessions`, `redaction`, `rules`, `generated` or `tasks`. On Windows, pass the path of a separate checkout of the original commit to `--baseline`.
 
 ## Reproduce
 
