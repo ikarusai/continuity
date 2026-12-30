@@ -8,7 +8,9 @@ import re
 import shutil
 import stat
 import subprocess
+from collections.abc import Iterator
 from pathlib import Path
+from typing import TypeVar
 
 from .base import Error, Json, canonical, digest
 from .privacy import Policy, scrub, valid_path
@@ -17,7 +19,34 @@ OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 MAX_FILES = 4096
 MAX_FILE = 32 << 20
 MAX_TOTAL = 128 << 20
-PATH_BATCH = 32
+PATH_BATCH = 512
+REVISION_BATCH = 96
+PATH_BYTES = 16 << 10
+_PathEntry = TypeVar("_PathEntry", str, tuple[str, str])
+
+
+def _path_batches(entries: list[_PathEntry], limit: int = PATH_BATCH) -> Iterator[list[_PathEntry]]:
+    """Bound both argument size and work per invocation for paths or (commit, path) pairs."""
+    start = used = 0
+    for i, entry in enumerate(entries):
+        path = entry if isinstance(entry, str) else entry[1]
+        # Budget for separators, surrounding quotes and escaped quotes. Validated
+        # relative paths use forward slashes and have at most 512 characters.
+        size = len(path.encode("utf-8")) + 3 + path.count('"')
+        if i > start and (i - start >= limit or used + size > PATH_BYTES):
+            yield entries[start:i]
+            start, used = i, 0
+        used += size
+    if start < len(entries):
+        yield entries[start:]
+
+
+def _matching_paths(name: str, watched: set[str]) -> Iterator[str]:
+    """A change to a leaf also affects each watched parent directory."""
+    while name:
+        if name in watched:
+            yield name
+        name = name.rpartition("/")[0]
 
 
 def _decode(raw: bytes) -> str:
@@ -202,13 +231,13 @@ class Git:
 
     def index(self, paths: list[str]) -> dict[str, list[str]]:
         entries: dict[str, list[str]] = {}
-        for offset in range(0, len(paths), PATH_BATCH):
+        for batch in _path_batches(paths):
             raw = self.git(
                 "ls-files",
                 "--stage",
                 "-z",
                 "--",
-                *paths[offset : offset + PATH_BATCH],
+                *batch,
                 options=("--literal-pathspecs",),
             ).stdout
             for row in _decode(raw).split("\0"):
@@ -302,9 +331,11 @@ class Git:
                 pending.extend((commit, path) for path in paths)
             else:
                 changed[commit] = self.changed_paths_since(commit, paths, head)
-        for i in range(0, len(pending), PATH_BATCH):
+        # Each revision is compared against the union of the batch's paths.
+        # Limit that cross-product more tightly than a single-tree comparison.
+        for group in _path_batches(pending, REVISION_BATCH):
             batch: dict[str, list[str]] = {}
-            for commit, path in pending[i : i + PATH_BATCH]:
+            for commit, path in group:
                 batch.setdefault(commit, []).append(path)
             for commit, paths in self._compare_batch(batch, head).items():
                 changed[commit].update(paths)
@@ -333,15 +364,14 @@ class Git:
         # consumes exactly one NUL-delimited name, even if it looks like an ID.
         fields = iter(_decode(raw).removesuffix("\0").split("\0"))
         changed: dict[str, set[str]] = {}
+        watched = {key: set(paths) for key, paths in batch.items()}
         current = None
         for field in fields:
             if field in batch and field not in changed:
                 current = field
                 changed[current] = set()
             elif current and field in {"A", "D", "M", "T"} and (name := next(fields, None)):
-                changed[current].update(
-                    p for p in batch[current] if name == p or name.startswith(p + "/")
-                )
+                changed[current].update(_matching_paths(name, watched[current]))
             else:
                 break
         else:
@@ -357,8 +387,8 @@ class Git:
         if self.ancestry(commit, head) not in {"same", "behind"}:
             return set(paths)
         changed: set[str] = set()
-        for n in range(0, len(paths), PATH_BATCH):
-            group = paths[n : n + PATH_BATCH]
+        for group in _path_batches(paths):
+            watched = set(group)
             raw = self.git(
                 "diff-tree",
                 "--no-commit-id",
@@ -376,7 +406,7 @@ class Git:
             ).stdout
             for name in _decode(raw).split("\0"):
                 if name:
-                    changed.update(p for p in group if name == p or name.startswith(p + "/"))
+                    changed.update(_matching_paths(name, watched))
         return changed
 
     def changed_since(self, commit: str, paths: list[str], head: str | None) -> bool:

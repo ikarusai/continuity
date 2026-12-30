@@ -115,7 +115,7 @@ def test_many_anchors_share_git_queries_and_keep_literal_names(project, repo, tm
     view = project.status()
     assert sorted(row["ids"] for row in view["reviews"]) == [["rule-1"], ["rule-66"]]
     assert git_calls["merge-base"] == 1
-    assert git_calls["diff-tree"] == 3
+    assert git_calls["diff-tree"] == 1
 
 
 def test_newly_restricted_legacy_anchor_requires_review(project, brief):
@@ -173,17 +173,17 @@ def test_multiple_revisions_compare_only_their_own_anchors(repo, project, git_ca
 def test_multiple_revision_import_spans_batches_and_rechecks_dirty_paths(
     repo, project, tmp_path, git_calls
 ):
-    paths = [f"part-{i}.py" for i in range(65)]
+    paths = [f"part-{i}.py" for i in range(193)]
     for name in paths:
         (repo / name).write_text("old")
     git(repo, "add", ".")
     git(repo, "commit", "-qm", "Add parts")
     older = git(repo, "rev-parse", "HEAD")
-    for n in (0, 32, 33):
+    for n in (0, 32, 33, 96, 97):
         (repo / paths[n]).write_text("update")
     git(repo, "commit", "-qam", "First change")
     newer = git(repo, "rev-parse", "HEAD")
-    (repo / paths[64]).unlink()
+    (repo / paths[192]).unlink()
     git(repo, "commit", "-qam", "Remove last")
     head = git(repo, "rev-parse", "HEAD")
     entries = [
@@ -192,7 +192,7 @@ def test_multiple_revision_import_spans_batches_and_rechecks_dirty_paths(
             "text": f"Review part {i}.",
             "kind": "work",
             "paths": [path],
-            "commit": older if i < 33 else newer,
+            "commit": older if i < 97 else newer,
             "status": "unchanged",
         }
         for i, path in enumerate(paths)
@@ -201,18 +201,26 @@ def test_multiple_revision_import_spans_batches_and_rechecks_dirty_paths(
     brief.write_text(json.dumps({"head": head, "entries": entries}))
     project.import_brief(brief, approved=True)
     git_calls.clear()
-    assert [r["ids"] for r in project.status()["reviews"]] == [["job-0"], ["job-32"], ["job-64"]]
-    assert git_calls["rev-list"] == 1
-    assert git_calls["diff-tree"] == 3
-    assert not git_calls["merge-base"]
-    (repo / paths[33]).write_text("dirty")
-    project.exclude(paths[34])
     assert [r["ids"][0] for r in project.status()["reviews"]] == [
         "job-0",
         "job-32",
         "job-33",
-        "job-34",
-        "job-64",
+        "job-96",
+        "job-192",
+    ]
+    assert git_calls["rev-list"] == 1
+    assert git_calls["diff-tree"] == 3
+    assert not git_calls["merge-base"]
+    (repo / paths[97]).write_text("dirty")
+    project.exclude(paths[98])
+    assert [r["ids"][0] for r in project.status()["reviews"]] == [
+        "job-0",
+        "job-32",
+        "job-33",
+        "job-96",
+        "job-97",
+        "job-98",
+        "job-192",
     ]
 
 

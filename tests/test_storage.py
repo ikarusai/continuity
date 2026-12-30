@@ -60,6 +60,30 @@ def test_backup_and_recovery_revoke_commands(project):
         project.verify(approved=True)
 
 
+def test_recovery_of_old_actions_and_new_resolutions_requires_fresh_evidence(project):
+    project.record("boundary", "task", "Review clock")
+    cp = project.checkpoint(pending=["Document the limit"])
+    action = f"action-{cp['seq']}-1"
+    project.register("smoke", [sys.executable, "-IB", "-c", "pass"])
+    proof = project.verify(approved=True)["run"]
+    project.record(
+        "runtime", "dependency", "Uses seconds", paths=["clock.py"], developer=True, evidence=proof
+    )
+    project.resolve(action, "Added the example", evidence=proof, approved=True)
+    before = project.store.inspect()
+    assert {e["v"] for e in before} == {1, 2}
+    assert project.status()["actions"][0]["status"] == "resolved"
+    key = project.store.backup()
+    project.store.path.write_bytes(b"damaged test database")
+    assert project.store.recover(key) == len(before)
+    assert project.store.inspect()[:-1] == before
+    restored = project.status()
+    assert restored["actions"][0]["status"] == "needs-review"
+    assert restored["actions"][0]["resolution"]["evidence"] == proof
+    assert {"observation-evidence-stale", "resolution-stale"} <= codes(restored)
+    assert action in project.bundle("boundary").text
+
+
 def test_integrity_checks_and_triggers(project):
     with sqlite3.connect(project.store.path) as db:
         for stmt in (

@@ -4,8 +4,27 @@ import pytest
 from conftest import codes, git
 
 from continuity.base import Error
-from continuity.git import Git
+from continuity.git import PATH_BYTES, Git, _matching_paths, _path_batches
 from continuity.project import Project
+
+
+def test_batched_anchor_arguments_bound_bytes_and_count():
+    short = [f"src/file-{n}" for n in range(1000)]
+    assert [len(group) for group in _path_batches(short)] == [512, 488]
+    long = [f'{n}/"my folder"/' + "🕒" * 400 for n in range(130)]
+    for entries in (long, [("head", path) for path in long]):
+        groups = list(_path_batches(entries))
+        assert len(groups) > 1 and [item for g in groups for item in g] == entries
+        for group in groups:
+            names = [item if isinstance(item, str) else item[1] for item in group]
+            assert sum(len(p.encode()) + p.count('"') + 3 for p in names) <= PATH_BYTES
+    assert list(_path_batches([])) == []
+
+
+def test_changed_names_match_only_exact_path_components():
+    watched = {"app", "app/sub", "app/s", "app/sub/name", "app/sub/name.py", "pp"}
+    assert set(_matching_paths("app/sub/name.py", watched)) == {"app", "app/sub", "app/sub/name.py"}
+    assert not set(_matching_paths("apple/sub/name.py", watched))
 
 
 def test_dirty_staged_deleted_and_ignored(repo, project):
