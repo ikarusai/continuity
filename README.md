@@ -6,7 +6,7 @@ A previous editor says the bug is fixed. Its test exited 1. Another agent is wor
 
 Continuity is a local CLI and offline dashboard for Git projects. It works with Claude Code, Codex, ChatGPT, local models, or a human picking up a branch. The runtime needs Python 3.11+ and Git. It has no third-party Python dependencies, account, API key, telemetry, or background service.
 
-[Watch the 45-second demo](docs/media/resume.mp4) · [Install](docs/install.md) · [CLI guide](docs/cli.md) · [Integrations](docs/integrations.md) · [How memory works](docs/reasoning.md) · [Measured results](benchmark/README.md)
+[Watch the 52-second demo](docs/media/resume.mp4) · [Install](docs/install.md) · [CLI guide](docs/cli.md) · [Integrations](docs/integrations.md) · [How memory works](docs/reasoning.md) · [Before and after](benchmark/reasoning/README.md)
 
 ![Gatehouse dashboard showing a failed check, two overlapping sessions and a saved next step](docs/media/dashboard.png)
 
@@ -94,7 +94,7 @@ The synthetic Gatehouse fixture compares a last note, a bounded transcript tail,
 
 In the longer eight-case run, the 560-token setting retained 24 of 24 required facts and all eight current decisions using 4,392 estimated tokens in total. The full transcripts retained those too, using 9,480. The maintained notes used just 840 but missed three file changes that left short Git status unchanged. At 256 estimated tokens per handoff, Continuity retained all 24 facts, eight decisions and eight prior approaches. Some approaches were short, labeled excerpts.
 
-A second fixture tests retrieval across 24 sessions and 12 related tasks in one module. See the [complete budget sweeps, raw measurements and limitations](benchmark/README.md). These are synthetic retrieval results. No model was evaluated.
+A second fixture tests retrieval across 24 sessions and 12 related tasks in one module. At a 384-token estimate, complete handoffs rose from **21/48 to 48/48**. Queries describing only symptoms went from **0/12 to 12/12**. At 256, all 48 handoffs included the two requirements, decision and check, and none contained all six full records. See the [comparison by query](benchmark/reasoning/README.md) and [complete benchmark methodology](benchmark/README.md). These are synthetic retrieval results. No model was evaluated.
 
 The earlier [runtime comparison](benchmark/README.md#runtime-comparison) measures fresh CLI processes on six synthetic histories. It checks that status, context and handoffs remain byte-identical to the previous implementation and reports both macOS and Linux timings.
 

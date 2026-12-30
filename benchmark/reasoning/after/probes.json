@@ -1,0 +1,405 @@
+{
+  "commit": "e583a89b729ead55ef4d462d49607900a05f7855",
+  "python": "3.12.13",
+  "grounding": {
+    "original": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    },
+    "unrelated_commit": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    },
+    "dirty_boundary_edit": {
+      "boundary_exit": 0,
+      "dirty": [
+        "expiry.py"
+      ],
+      "review_by_id": {
+        "native": [
+          "observation-changed"
+        ],
+        "imported": [
+          "legacy-anchor-changed"
+        ],
+        "docs-native": [
+          "dependency:native"
+        ],
+        "docs-imported": [
+          "dependency:imported"
+        ]
+      }
+    },
+    "committed_boundary_edit": {
+      "boundary_exit": 0,
+      "dirty": [],
+      "review_by_id": {
+        "native": [
+          "observation-changed"
+        ],
+        "imported": [
+          "legacy-anchor-changed"
+        ],
+        "docs-native": [
+          "dependency:native"
+        ],
+        "docs-imported": [
+          "dependency:imported"
+        ]
+      }
+    },
+    "restored_original_content": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    }
+  },
+  "rules": {
+    "same": {
+      "values_in_status": [
+        "900 s",
+        "900 s"
+      ],
+      "findings": [],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime. · session-ttl 900 s",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "900 s"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime. · session-ttl 900 s",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "900 s"
+        }
+      ]
+    },
+    "equivalent": {
+      "values_in_status": [
+        "900 s",
+        "15 min"
+      ],
+      "findings": [],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime. · session-ttl 15 min",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "15 min"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime. · session-ttl 900 s",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "900 s"
+        }
+      ]
+    },
+    "disjoint": {
+      "values_in_status": [
+        "< 900 s",
+        ">= 900 s"
+      ],
+      "findings": [
+        {
+          "code": "obsolete-assumption",
+          "message": "A prerequisite changed. Review this record.",
+          "ids": [
+            "clock",
+            "left"
+          ],
+          "paths": []
+        },
+        {
+          "code": "obsolete-assumption",
+          "message": "A prerequisite changed. Review this record.",
+          "ids": [
+            "clock",
+            "right"
+          ],
+          "paths": []
+        },
+        {
+          "code": "contradiction",
+          "message": "Conflicting values for session-ttl",
+          "ids": [
+            "left",
+            "right"
+          ],
+          "paths": []
+        }
+      ],
+      "task_review": [
+        "dependency:left",
+        "dependency:right"
+      ],
+      "task_status": "pending",
+      "refusal": "Review task prerequisites first.",
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime. · session-ttl >= 900 s · Review conflict:left",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": ">= 900 s"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime. · session-ttl < 900 s · Review conflict:right",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "< 900 s"
+        }
+      ]
+    },
+    "different": {
+      "values_in_status": [
+        "900 s",
+        "600 s"
+      ],
+      "findings": [
+        {
+          "code": "obsolete-assumption",
+          "message": "A prerequisite changed. Review this record.",
+          "ids": [
+            "clock",
+            "left"
+          ],
+          "paths": []
+        },
+        {
+          "code": "obsolete-assumption",
+          "message": "A prerequisite changed. Review this record.",
+          "ids": [
+            "clock",
+            "right"
+          ],
+          "paths": []
+        },
+        {
+          "code": "contradiction",
+          "message": "Conflicting values for session-ttl",
+          "ids": [
+            "left",
+            "right"
+          ],
+          "paths": []
+        }
+      ],
+      "task_review": [
+        "dependency:left",
+        "dependency:right"
+      ],
+      "task_status": "pending",
+      "refusal": "Review task prerequisites first.",
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime. · session-ttl 600 s · Review conflict:left",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "600 s"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime. · session-ttl 900 s · Review conflict:right",
+          "paths": [],
+          "status": "",
+          "authority": "developer",
+          "topic": "session-ttl",
+          "value": "900 s"
+        }
+      ]
+    }
+  },
+  "shared_check": {
+    "after_deadline": {
+      "requested_task": "deadline",
+      "status": "verified",
+      "proof": "run-5",
+      "current": true,
+      "latest": true,
+      "omitted": 0,
+      "task_text": "Reject sessions at the deadline. · Evidence run-5",
+      "exported_checks": {
+        "run-5": "deadline · regression passed (exit 0)"
+      }
+    },
+    "after_future": {
+      "requested_task": "deadline",
+      "status": "verified",
+      "proof": "run-5",
+      "current": true,
+      "latest": false,
+      "omitted": 0,
+      "task_text": "Reject sessions at the deadline. · Evidence run-5",
+      "exported_checks": {
+        "run-5": "deadline · regression passed (exit 0)",
+        "run-8": "future · regression passed (exit 0)"
+      }
+    }
+  },
+  "episodes": {
+    "before_fix": {
+      "omitted": 0,
+      "checks": {
+        "run-19": "failed",
+        "run-13": "passed"
+      },
+      "cutoff": [
+        {
+          "kind": "failure",
+          "id": "cutoff",
+          "text": "The exact expiry still returns true. · Tried Rounded elapsed time to whole minutes. · The boundary stayed inclusive. · Failed run-19",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "open",
+          "authority": "reported",
+          "event_id": "failure-21",
+          "failed_run": "run-19"
+        },
+        {
+          "kind": "task",
+          "id": "cutoff",
+          "text": "Fix the session expiry boundary · Update The editor reported that all tests passed. · Requires expiry, utc",
+          "paths": [
+            "expiry.py",
+            "test_expiry.py"
+          ],
+          "status": "claimed",
+          "authority": "agent",
+          "depends_on": [
+            "expiry",
+            "utc"
+          ]
+        }
+      ]
+    },
+    "after_fix": {
+      "omitted": 0,
+      "checks": {
+        "run-28": "passed",
+        "run-31": "passed",
+        "run-19": "stale historical failed"
+      },
+      "cutoff": [
+        {
+          "kind": "failure",
+          "id": "cutoff",
+          "text": "The exact expiry still returns true. · Tried Rounded elapsed time to whole minutes. · The boundary stayed inclusive. · Failed run-19 · Cause The comparison included the expiry instant. · Fix Use a strict upper bound in expiry.py and replay the checks. · Evidence run-28",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "resolved",
+          "authority": "reported",
+          "event_id": "failure-21",
+          "failed_run": "run-19",
+          "resolution": {
+            "seq": 34,
+            "cause": "The comparison included the expiry instant.",
+            "evidence": "run-28",
+            "why": "Use a strict upper bound in expiry.py and replay the checks."
+          },
+          "evidence": "run-28"
+        },
+        {
+          "kind": "task",
+          "id": "cutoff",
+          "text": "Fix the session expiry boundary · Evidence run-28 · Requires expiry, utc",
+          "paths": [
+            "expiry.py",
+            "test_expiry.py"
+          ],
+          "status": "verified",
+          "authority": "agent",
+          "evidence": "run-28",
+          "depends_on": [
+            "expiry",
+            "utc"
+          ]
+        }
+      ]
+    },
+    "docs_resume": {
+      "omitted": 0,
+      "checkpoint": "matching",
+      "checkpoint_items": [],
+      "instruction_in_bundle": true
+    },
+    "resume_after_clock_review": {
+      "omitted": 0,
+      "checkpoint": "matching",
+      "checkpoint_items": [
+        {
+          "kind": "checkpoint",
+          "id": "event-42",
+          "text": "Reviewed the UTC clock.",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "recorded",
+          "authority": "reported"
+        }
+      ],
+      "instruction_in_bundle": true
+    },
+    "instruction_in_stored_checkpoints": true,
+    "docs_status": "pending"
+  }
+}

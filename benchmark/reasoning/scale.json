@@ -1,0 +1,1233 @@
+{
+  "pairs": 8,
+  "cases": {
+    "400": {
+      "before": [
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.42,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.126,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.17,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.325,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.101,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.142,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.417,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.124,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.16,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.358,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.116,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.176,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.34,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.113,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.146,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.369,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.106,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.148,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.352,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.107,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.149,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.414,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 13,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.134,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.157,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        }
+      ],
+      "after": [
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.202,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.1,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.162,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.205,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.12,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.158,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.183,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.122,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.152,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.176,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.104,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.144,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.191,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.142,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.215,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.169,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.111,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.137,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.178,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.103,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.148,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.249,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 1,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.132,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 373,
+          "records": 400,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.164,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        }
+      ]
+    },
+    "1000": {
+      "before": [
+        {
+          "after_commit": {
+            "elapsed_seconds": 1.096,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.213,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.238,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.99,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.246,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.281,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 1.058,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.207,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.252,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 1.003,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.201,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.287,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.99,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.205,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.23,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.831,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.234,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.209,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.794,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.176,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.212,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.69,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 32,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.146,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.165,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        }
+      ],
+      "after": [
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.358,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.235,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.288,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.39,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.247,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.276,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.38,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.208,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.315,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.311,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.201,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.242,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.356,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.231,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.25,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.377,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.226,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.328,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.242,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.167,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.211,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        },
+        {
+          "after_commit": {
+            "elapsed_seconds": 0.227,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "diff-tree": 2,
+              "merge-base": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          },
+          "changed_anchors": 1,
+          "import": {
+            "elapsed_seconds": 0.147,
+            "git_calls": {
+              "check-ignore": 1,
+              "rev-parse": 2,
+              "symbolic-ref": 2
+            }
+          },
+          "omitted": 973,
+          "records": 1000,
+          "tokens": 797,
+          "unchanged": {
+            "elapsed_seconds": 0.208,
+            "git_calls": {
+              "check-ignore": 1,
+              "config": 1,
+              "rev-parse": 2,
+              "status": 1,
+              "symbolic-ref": 2,
+              "worktree": 1
+            }
+          }
+        }
+      ]
+    }
+  }
+}

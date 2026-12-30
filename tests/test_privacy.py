@@ -180,6 +180,7 @@ def test_multivalue_secrets_stay_out_of_notes_and_generated_surfaces(project):
 @pytest.mark.skipif(os.name == "nt", reason="requires POSIX symlinks and hooks")
 def test_hooks_and_filters_never_run(repo, project):
     hook = repo / ".git/hooks/malicious"
+    hook.parent.mkdir(exist_ok=True)  # Minimal Git installations omit hook templates.
     marker = repo / "marker"
     hook.write_text("#!/bin/sh\ntouch marker\ncat\n")
     hook.chmod(0o700)

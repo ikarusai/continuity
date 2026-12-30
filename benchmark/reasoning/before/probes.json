@@ -1,0 +1,329 @@
+{
+  "commit": "93dfcfb42f6d21273ec81540665733ba1ccf4ef2",
+  "python": "3.12.13",
+  "grounding": {
+    "original": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    },
+    "unrelated_commit": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    },
+    "dirty_boundary_edit": {
+      "boundary_exit": 0,
+      "dirty": [
+        "expiry.py"
+      ],
+      "review_by_id": {
+        "native": [],
+        "imported": [
+          "legacy-anchor-changed"
+        ],
+        "docs-native": [],
+        "docs-imported": [
+          "dependency:imported"
+        ]
+      }
+    },
+    "committed_boundary_edit": {
+      "boundary_exit": 0,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [
+          "legacy-anchor-changed"
+        ],
+        "docs-native": [],
+        "docs-imported": [
+          "dependency:imported"
+        ]
+      }
+    },
+    "restored_original_content": {
+      "boundary_exit": 1,
+      "dirty": [],
+      "review_by_id": {
+        "native": [],
+        "imported": [],
+        "docs-native": [],
+        "docs-imported": []
+      }
+    }
+  },
+  "rules": {
+    "same": {
+      "values_in_status": [
+        "900 s",
+        "900 s"
+      ],
+      "findings": [],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        }
+      ]
+    },
+    "equivalent": {
+      "values_in_status": [
+        "900 s",
+        "15 min"
+      ],
+      "findings": [
+        {
+          "code": "contradiction",
+          "message": "Conflicting values for session-ttl",
+          "ids": [
+            "left",
+            "right"
+          ],
+          "paths": []
+        }
+      ],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        }
+      ]
+    },
+    "disjoint": {
+      "values_in_status": [
+        "< 900 s",
+        ">= 900 s"
+      ],
+      "findings": [],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        }
+      ]
+    },
+    "different": {
+      "values_in_status": [
+        "900 s",
+        "600 s"
+      ],
+      "findings": [
+        {
+          "code": "contradiction",
+          "message": "Conflicting values for session-ttl",
+          "ids": [
+            "left",
+            "right"
+          ],
+          "paths": []
+        }
+      ],
+      "task_review": [],
+      "task_status": "verified",
+      "refusal": null,
+      "handoff_omitted": 0,
+      "exported_constraints": [
+        {
+          "kind": "constraint",
+          "id": "right",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        },
+        {
+          "kind": "constraint",
+          "id": "left",
+          "text": "Permitted session lifetime.",
+          "paths": [],
+          "status": "",
+          "authority": "developer"
+        }
+      ]
+    }
+  },
+  "shared_check": {
+    "after_deadline": {
+      "requested_task": "deadline",
+      "status": "verified",
+      "proof": "run-5",
+      "current": true,
+      "latest": true,
+      "omitted": 0,
+      "task_text": "Reject sessions at the deadline. · Evidence run-5",
+      "exported_checks": {
+        "run-5": "deadline · regression passed (exit 0)"
+      }
+    },
+    "after_future": {
+      "requested_task": "deadline",
+      "status": "verified",
+      "proof": "run-5",
+      "current": true,
+      "latest": false,
+      "omitted": 0,
+      "task_text": "Reject sessions at the deadline. · Evidence run-5",
+      "exported_checks": {
+        "run-8": "future · regression passed (exit 0)"
+      }
+    }
+  },
+  "episodes": {
+    "before_fix": {
+      "omitted": 0,
+      "checks": {
+        "run-19": "failed",
+        "run-13": "passed"
+      },
+      "cutoff": [
+        {
+          "kind": "failure",
+          "id": "cutoff",
+          "text": "The exact expiry still returns true. · Tried Rounded elapsed time to whole minutes. · The boundary stayed inclusive.",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "",
+          "authority": "reported"
+        },
+        {
+          "kind": "task",
+          "id": "cutoff",
+          "text": "Fix the session expiry boundary · Update The editor reported that all tests passed. · Requires expiry, utc",
+          "paths": [
+            "expiry.py",
+            "test_expiry.py"
+          ],
+          "status": "claimed",
+          "authority": "agent"
+        }
+      ]
+    },
+    "after_fix": {
+      "omitted": 0,
+      "checks": {
+        "run-28": "passed",
+        "run-31": "passed",
+        "run-19": "stale historical failed"
+      },
+      "cutoff": [
+        {
+          "kind": "failure",
+          "id": "cutoff",
+          "text": "The exact expiry still returns true. · Tried Rounded elapsed time to whole minutes. · The boundary stayed inclusive.",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "",
+          "authority": "reported"
+        },
+        {
+          "kind": "task",
+          "id": "cutoff",
+          "text": "Fix the session expiry boundary · Evidence run-28 · Requires expiry, utc",
+          "paths": [
+            "expiry.py",
+            "test_expiry.py"
+          ],
+          "status": "verified",
+          "authority": "agent"
+        }
+      ]
+    },
+    "docs_resume": {
+      "omitted": 0,
+      "checkpoint": "matching",
+      "checkpoint_items": [
+        {
+          "kind": "checkpoint",
+          "id": "event-37",
+          "text": "Include an 899/900 second example in the client migration guide.",
+          "paths": [
+            "README.md"
+          ],
+          "status": "recorded",
+          "authority": "reported"
+        }
+      ],
+      "instruction_in_bundle": true
+    },
+    "resume_after_clock_review": {
+      "omitted": 0,
+      "checkpoint": "matching",
+      "checkpoint_items": [
+        {
+          "kind": "checkpoint",
+          "id": "event-40",
+          "text": "Reviewed the UTC clock.",
+          "paths": [
+            "expiry.py"
+          ],
+          "status": "recorded",
+          "authority": "reported"
+        }
+      ],
+      "instruction_in_bundle": false
+    },
+    "instruction_in_stored_checkpoints": true,
+    "docs_status": "pending"
+  }
+}

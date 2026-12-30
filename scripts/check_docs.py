@@ -21,7 +21,7 @@ def check():
             *ROOT.glob("*.md"),
             *(ROOT / "docs").rglob("*.md"),
             ROOT / "demo/README.md",
-            ROOT / "benchmark/README.md",
+            *(ROOT / "benchmark").rglob("*.md"),
             ROOT / "src/continuity/sample/README.md",
         ]
     )

@@ -7,6 +7,7 @@
 - Tie implementation observations to Git paths and optional passing checks. Revalidate a changed observation with `reanchor` and review its dependants.
 - Keep pending actions from earlier checkpoints. Trace a reported failure to a failed run, the reviewed fix and a later pass. Reopen work on a matching regression.
 - Preserve existing history and the SQLite v2 container. New event shapes use event v2. Upgrade readers before writing those events. See [state compatibility](docs/state.md#contracts).
+- Reuse query terms within one handoff and batch Git path comparisons by both argument size and count. An unchanged status still rechecks the live checkout.
 - Add [reproducible reasoning and retrieval comparisons](docs/reasoning.md) on the original audit inputs.
 
 ## 0.2.0rc1 · Unreleased

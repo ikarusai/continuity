@@ -32,7 +32,7 @@ On macOS or Linux compare the builds with `diff -r dist .out/second`. In PowerSh
 
 The [build script](../scripts/build.py) accepts only approved source locations and rejects links, private state and selected sensitive file types. It verifies tracked content against the source archive and package code against the wheel, checks license files, fixes archive ZIP metadata and sets `SOURCE_DATE_EPOCH=1704067200` and `PYTHONHASHSEED=0`. The date is a packaging constant. Record the actual Git revision separately.
 
-The [artifact verifier](../scripts/verify_artifacts.py) checks the manifest, reconstructs the wheel from the source distribution outside Git, compares it byte for byte, checks the demo inventory and installs the wheel in a temporary environment with downloads disabled. It runs the wheel command and the zipapp independently through a failing check, handoff, dashboard, repair, strict status and doctor. The zipapp is exercised using isolated Python without site packages.
+The [artifact verifier](../scripts/verify_artifacts.py) checks the manifest, reconstructs the wheel from the source distribution outside Git, compares it byte for byte, checks the demo inventory and installs the wheel in a temporary environment with downloads disabled. It runs the wheel command and the zipapp independently through a failing check, handoff, dashboard, repair, strict status and doctor. Both installations also exercise symptom lookup, the resolved report, pending actions across checkpoints, conflicting bounds, shared proof and an edited Git observation. The zipapp is exercised using isolated Python without site packages.
 
 Repeatability is measured for identical source bytes and the reference toolchain. Compression libraries, packaging tools or a different Python build can change bytes. A checksum proves a match to the given manifest. It does not prove publisher identity. The candidate is unsigned.
 
@@ -48,7 +48,7 @@ node qa/browser.mjs --screenshots
 node qa/tour.mjs
 ```
 
-The recorder starts actual commands as child processes and displays their stdout in a local presentation window, with exit codes, headings and captions. It navigates the actual generated HTML, replays the deliberately failing test, applies the synthetic edit, reruns the checks and displays the resulting Git diff. It never connects to a provider. The video is silent. The [demo guide](../demo/README.md) provides a text walkthrough.
+The recorder starts actual commands as child processes and displays their stdout in a local presentation window, with exit codes, headings and captions. It navigates the actual generated HTML, replays the deliberately failing test, applies the synthetic edit, reruns the checks and displays the resulting Git diff. The final screens show the failure's cause, confirmed resolution, evidence and the open documentation follow-up. It never connects to a provider. The video is silent. The [demo guide](../demo/README.md) provides a text walkthrough.
 
 ## Before a public release
 

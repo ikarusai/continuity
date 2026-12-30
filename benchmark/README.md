@@ -67,9 +67,13 @@ The Switchyard reader looks for the recorded attempt, without replaying missing 
 
 ### Queries beyond task titles
 
+At 384 estimated tokens the full six-item score rose from 21/48 to 48/48. At 256 it stayed at 0/48. The [before and after report](reasoning/README.md) separates the full-record score from the smaller set of governing facts.
+
 The [reasoning guide](../docs/reasoning.md) explains how a description can locate a task through its prerequisites. An [additional sweep](reasoning/recall.py) scores the same twelve tasks by ID, title, [reworded title and symptom](reasoning/queries.json) across six budgets. It requires six typed items for a complete handoff, including a full failure report. A compact excerpt or a mention of a missing record earns no credit for that record.
 
 ## Scaling imported history
+
+The [latest paired measurements](reasoning/README.md#many-paths-observed-at-the-same-revision) compare the two most recent candidates. For 1,000 records, the median handoff after an empty commit fell from 990 to 357 ms. The single-sample table below is retained for the earlier candidate.
 
 A separate [scale harness](scale.py) creates one module and a separate anchored work record per entry at a single Git revision. It measures the import, an unchanged status and an 800-estimated-token handoff after an empty commit. It then commits a change to just one module and checks that only the corresponding record needs review.
 
@@ -81,6 +85,8 @@ A separate [scale harness](scale.py) creates one module and a separate anchored 
 These earlier [individual observations](scale-results.json) were collected on macOS 26.7.3 ARM64 with Python 3.12.13 and Git 2.54.0. Timings exclude repository creation. The Git call columns refer to the handoff after the empty commit. Both handoffs used 797 estimated tokens and retained the requested record. Elapsed times depend on machine load, filesystem and history shape. Many unique anchor commits require additional queries. The harness checks correctness without setting a timing threshold.
 
 ## Runtime comparison
+
+The [upgrade comparison](reasoning/README.md#runtime-cost) uses 32 pairs against the already optimized runtime. A [separate replay against the original baseline](reasoning/README.md#check-against-the-original-performance-baseline) measures the cumulative effect. The tables in this section describe the earlier optimization against `8d23a7c` and retain the original environment details.
 
 The [comparison script](runtime.py) times one complete command in a fresh Python process, including imports, Git, SQLite replay, privacy filtering, ranking, serialization and process exit.
 
@@ -133,6 +139,7 @@ uv sync --frozen --python 3.12
 uv run --frozen python benchmark/run.py --check
 uv run --frozen python benchmark/run.py --extended --check
 uv run --frozen python benchmark/long_run.py --check
+uv run --frozen python benchmark/reasoning/compare.py --check
 uv run --frozen python benchmark/scale.py --records 400
 uv run --frozen python benchmark/scale.py --records 1000
 ```

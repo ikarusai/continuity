@@ -156,6 +156,7 @@ try {
   await page.getByText(/Cause · The comparison included/).waitFor()
   await page.getByText(/Evidence · run-/).waitFor()
   await accessible()
+  await shot('resolution')
   await select('actions')
   await page.getByText('Document the last valid second.', { exact: true }).waitFor()
   await page.getByText('Pending', { exact: true }).waitFor()

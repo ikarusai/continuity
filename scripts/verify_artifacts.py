@@ -25,6 +25,14 @@ def smoke(command: list[str], root: Path, env: dict[str, str]) -> None:
     def execute(*args, code=0):
         return run([*command, *args], env=env, cwd=root, code=code)
 
+    def cli(*args, code=0):
+        return execute("--repo", "gatehouse", *args, code=code)
+
+    def bundle(query):
+        return json.loads(
+            cli("handoff", "--to", "codex", "--task", query, "--budget", "8000", "--json")
+        )
+
     print(execute("--version").strip())
     execute("demo", "start", "gatehouse", "--yes")
     execute("--repo", "gatehouse", "status", "--strict", code=1)
@@ -37,6 +45,60 @@ def smoke(command: list[str], root: Path, env: dict[str, str]) -> None:
     if status["tasks"]["verified"] != 2 or status["tasks"]["pending"] != 1:
         raise SystemExit("Demo did not resume correctly.")
     execute("--repo", "gatehouse", "doctor")
+    # Exercise the same counterexamples as the source audit in both installations.
+    handoff = bundle("The exact expiry still returns true.")
+    failure = next(i for i in handoff["items"] if i["kind"] == "failure")
+    if (
+        handoff.get("focus", [None])[0] != "cutoff"
+        or failure["status"] != "resolved"
+        or not failure["resolution"]["cause"]
+        or not failure["failed_run"]
+    ):
+        raise SystemExit("Missing task, original failure or reviewed fix.")
+    note = "Include an 899/900 second example in the client migration guide."
+    cli("checkpoint", "--path", "README.md", "--pending", note)
+    cli("checkpoint", "--path", "expiry.py", "--note", "Reviewed the UTC clock.")
+    if not any(i["kind"] == "action" and i["text"] == note for i in bundle("docs")["items"]):
+        raise SystemExit("A pending action disappeared after an unrelated checkpoint.")
+    for key, value in [("early", "< 900 s"), ("late", ">= 900 s")]:
+        cli(
+            "record",
+            key,
+            "constraint",
+            "Permitted session lifetime.",
+            "--developer",
+            "--topic",
+            "session-ttl",
+            "--value",
+            value,
+        )
+    cli(
+        "record",
+        "timeout",
+        "task",
+        "Implement session lifetime.",
+        "--depends-on",
+        "early",
+        "--depends-on",
+        "late",
+    )
+    proof = json.loads(cli("verify", "boundary", "--task", "timeout", "--yes", "--json"))
+    cli("task", "timeout", "verified", "--evidence", proof["run"], code=2)
+    report = bundle("timeout")
+    exported = {i["id"] for i in report["items"] if i["kind"] == "check"}
+    if (
+        "contradiction" not in report["warnings"]
+        or report["omitted"]
+        or not {proof["run"], failure["evidence"], failure["failed_run"]} <= exported
+    ):
+        raise SystemExit("Conflict or linked evidence missing after a shared check.")
+    cli("record", "runtime", "dependency", "UTC", "--path", "expiry.py", "--developer")
+    with (root / "gatehouse" / "expiry.py").open("a", encoding="utf-8") as source:
+        source.write("\n# Updated implementation\n")
+    updated = json.loads(cli("status", "--json"))
+    fact = next(r for r in updated["records"] if r["id"] == "runtime")
+    if "observation-changed" not in fact["review"]:
+        raise SystemExit("Missing observation review after a file edit.")
 
 
 def rebuild(source: Path, wheel: Path, tmp: Path, env: dict[str, str]) -> None:

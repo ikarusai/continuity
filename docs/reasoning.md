@@ -1,5 +1,7 @@
 # How Continuity connects evidence
 
+[Before and after on the same inputs](../benchmark/reasoning/README.md) · [Resolved failure](media/resolution.png) · [Command guide](cli.md)
+
 A developer can ask “Workers can finish at the exact deadline when they should already be locked out.” The Switchyard example connects that symptom to task `lease`, the last valid second, the rule at the deadline, the exclusive upper bound, a failed equality comparison and the actual test exit. Every link comes from reviewed records or explicitly labeled reports. No model, network access or additional database is required.
 
 ## Associative memory
