@@ -2,9 +2,18 @@
 
 import sys
 
-from continuity.adapters import SAFETY, ByteEstimate
+from continuity.adapters import SAFETY, ByteEstimate, Lexical
 from continuity.compiler import compile_bundle
 from continuity.privacy import Policy
+
+
+def test_prepared_lexical_query_never_changes_another_query():
+    row = {"id": "checkout", "paths": ["orders.py"], "text": "Store purchase receipts"}
+    query = "Purchase receipts"
+    prepared = Lexical(query)
+    assert prepared.score(query, row) == Lexical().score(query, row) > 0
+    assert prepared.score("unknown", row) == 0
+    assert prepared.score(query, row) == Lexical().score(query, row)
 
 
 def test_matches_prerequisite_across_two_hops_and_keeps_proof(project):

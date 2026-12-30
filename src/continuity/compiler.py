@@ -243,7 +243,7 @@ def candidates(view: Json):
 
 
 def _ranked(view: Json, task: str, retrieval: Retrieval | None) -> tuple[Focus, list[Json]]:
-    scorer = retrieval or Lexical()
+    scorer = retrieval or Lexical(task)
     candidates_with_scores = []
     signals: dict[str, float] = {}
     for priority, item in candidates(view):

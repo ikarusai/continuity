@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
-from fractions import Fraction
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from fractions import Fraction
 
 _NUMBER = re.compile(
     r"(<=|>=|==|=|<|>|≤|≥)?\s*([+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+))\s*([A-Za-zµμ%]*)"
@@ -81,6 +84,10 @@ def parse(value: str) -> Bound | None:
     match = _NUMBER.fullmatch(value.strip())
     if not match:
         return None
+    # Keep the fractions and decimal modules off the startup path for projects
+    # with no numeric policies.
+    from fractions import Fraction
+
     operator, number, unit = match.groups()
     operator = {"≤": "<=", "≥": ">=", "==": "="}.get(operator, operator or "=")
     amount = Fraction(number)

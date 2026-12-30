@@ -43,8 +43,8 @@ class Retrieval(Protocol):
     def score(self, task: str, item: Json) -> float: ...
 
 
-def tokens(text: str) -> list[str]:
-    stop = {
+_STOP = frozenset(
+    {
         "the",
         "and",
         "with",
@@ -59,7 +59,12 @@ def tokens(text: str) -> list[str]:
         "open",
         "continue",
     }
-    return [word for word in re.findall(r"[^\W_]{2,}", text.casefold()) if word not in stop]
+)
+_TOKEN = re.compile(r"[^\W_]{2,}")
+
+
+def tokens(text: str) -> list[str]:
+    return [word for word in _TOKEN.findall(text.casefold()) if word not in _STOP]
 
 
 def terms(text: str) -> set[str]:
@@ -67,8 +72,14 @@ def terms(text: str) -> set[str]:
 
 
 class Lexical:
+    def __init__(self, task: str | None = None):
+        # The default compiler creates one instance per filtered query. No
+        # task text or terms are shared with later views of the project.
+        self._task = task
+        self._focus = terms(task) if task else set()
+
     def score(self, task: str, item: Json) -> float:
-        focus = terms(task)
+        focus = self._focus if task == self._task else terms(task)
         title = terms(" ".join([item["id"], *item["paths"]]))
         content = terms(item["text"])
         match = (task.casefold() == item["id"].casefold()) * 4
