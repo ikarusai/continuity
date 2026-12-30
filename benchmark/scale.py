@@ -15,14 +15,24 @@ from continuity.example import fixture, git
 from continuity.project import Project
 
 
-def measure(root: Path, count: int) -> dict:
+def workload(root: Path, count: int, *, history: bool = False) -> tuple[Project, dict]:
     repo = root / "scale"
     fixture(repo)
     (repo / "src").mkdir()
     for n in range(count):
-        (repo / "src" / f"job{n}.py").write_text(f"VALUE = {n}\n")
-    git(repo, "add", "--", "src")
-    git(repo, "commit", "-qm", "Add synthetic modules")
+        name = f"src/job{n}.py"
+        (repo / name).write_text(f"VALUE = {n}\n")
+        if history:
+            git(repo, "add", "--", name)
+            git(repo, "commit", "-qm", f"Add module {n}")
+    if history:
+        commits = git(repo, "rev-list", "--reverse", "HEAD").splitlines()[1:]
+        for n in range(5, count, 20):
+            (repo / f"src/job{n}.py").write_text("VALUE = -1\n")
+        git(repo, "commit", "-qam", "Change every twentieth module starting at 5")
+    else:
+        git(repo, "add", "--", "src")
+        git(repo, "commit", "-qm", "Add synthetic modules")
     project = Project(repo)
     project.store.init()
     head = project.git.ref()[0]
@@ -35,12 +45,18 @@ def measure(root: Path, count: int) -> dict:
                 "text": f"Review the scheduler deadline for module {i}.",
                 "paths": [f"src/job{i}.py"],
                 "depends_on": [],
-                "commit": head,
+                "commit": commits[i] if history else head,
                 "status": "unchanged",
             }
             for i in range(count)
         ],
     }
+    return project, brief
+
+
+def measure(root: Path, count: int) -> dict:
+    project, brief = workload(root, count)
+    repo = project.git.root
     path = root / "brief.json"
     path.write_text(json.dumps(brief))
     calls = Counter()

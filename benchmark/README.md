@@ -76,6 +76,44 @@ A separate [scale harness](scale.py) creates one module and a separate anchored 
 
 These [individual observations](scale-results.json) were collected on macOS 26.7.3 ARM64 with Python 3.12.13 and Git 2.54.0. Timings exclude repository creation. The Git call columns refer to the handoff after the empty commit. Both handoffs used 797 estimated tokens and retained the requested record. Elapsed times depend on machine load, filesystem and history shape. Many unique anchor commits require additional queries. The harness checks correctness without setting a timing threshold.
 
+## Runtime comparison
+
+The [comparison script](runtime.py) times one complete command in a fresh Python process, including imports, Git, SQLite replay, privacy filtering, ranking, serialization and process exit.
+
+```sh
+continuity handoff --to codex --json --task record-39 --budget 800
+```
+
+Each case starts with a synthetic Git checkout and private event history shared by both versions. One untimed pass per version checks the expected review codes, IDs and order, then compares status JSON, text context, the JSON handoff and token reports byte for byte. Every timed handoff must also match. Eight pairs alternate which version goes first. Times are medians, with speedup calculated as the original median divided by the new median. Git calls are counted separately on an untimed status, including repository discovery.
+
+| Workload | Original median | New median | Speedup | Git calls, original → new | Review findings |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Revisions | 3,892.8 ms | 263.0 ms | **14.80×** | 330 → 16 | 8 |
+| Sessions | 2,777.4 ms | 227.6 ms | **12.20×** | 210 → 12 | 100 |
+| Rules | 1,843.2 ms | 367.7 ms | 5.01× | 10 → 10 | 999 |
+| Tasks | 260.5 ms | 259.0 ms | 1.01× | 10 → 10 | 0 |
+
+All eight individual pairs exceeded 12× on the revisions workload and 11× on the sessions workload. The control changed by about 1.4 ms, within the variation between runs.
+
+The [individual samples and Git call counts](runtime-results.json) compare commit `8d23a7c` with the optimized Python sources on macOS 26.7.3 ARM64, CPython 3.12.13 and Apple Git 2.54.0. The report fingerprints the Python source trees. Fixture creation, import and the initial comparisons are outside the timed samples. The OS file cache can be warm.
+
+- **Tasks** uses 1,000 distinct work records at the current revision. This control has no historical comparisons or conflicting rules.
+- **Revisions** adds a module in each of 160 successive commits, then changes eight of them in one commit. Each work record points to the commit that introduced its module. One recent-history walk and five comparisons replace 160 ancestry checks and 160 individual comparisons. All eight changed modules require review.
+- **Sessions** opens 100 disjoint scopes on a linked branch one commit ahead of the reader. One ancestry lookup serves the whole read. All 100 different-revision warnings remain.
+- **Rules** imports 1,000 file-specific requirements with matching wording except for one opposite instruction. The engine keeps all 999 contradictory pairs and skips comparisons between agreeing records.
+
+These are synthetic workloads. Gains depend on the cost of starting Git, the distribution of revisions and how much work can be shared. Distinct old anchors outside the recent-history window still need separate checks. A history containing many actual conflicts still has to produce each warning. The results describe this CLI and machine, without a timing threshold in CI.
+
+To repeat the comparison from a clone containing the original commit, use the locked environment below and a fresh directory for the baseline. The script runs code from both trees. Use only sources you trust.
+
+```sh
+baseline=$(mktemp -d)
+git archive 8d23a7cb6134ef052140ba55815462557fcbd653 src/continuity | tar -x -C "$baseline"
+uv run --frozen python benchmark/runtime.py --baseline "$baseline" --pairs 8
+```
+
+Use `--case revisions`, `--case sessions`, `--case rules` or `--case tasks` for a single workload. On Windows, pass the path of a separate checkout of the original commit to `--baseline`.
+
 ## Reproduce
 
 Run from a clean trusted checkout with Git on PATH. Clear any personal redaction settings for these **synthetic** runs. The harness creates temporary repositories, private databases and child Python processes. It needs no service, credentials or model weights.

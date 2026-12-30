@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass, field
+from functools import cache
 from graphlib import CycleError, TopologicalSorter
-from itertools import combinations
 
 from .base import Error, Json
 
@@ -291,44 +292,53 @@ def _polarity(text: str) -> tuple[str, bool]:
     return base, negated
 
 
+def _disagreements(group: list[tuple[str, str | bool]]) -> Iterator[tuple[str, str]]:
+    """Yield unequal pairs in record order, skipping runs of equal values."""
+    # Each jump passes a whole run. Two skipped runs must have at least one
+    # differing row between them, so work is linear in rows plus reported pairs.
+    after = [len(group)] * len(group)
+    for i in range(len(group) - 2, -1, -1):
+        after[i] = after[i + 1] if group[i][1] == group[i + 1][1] else i + 1
+    for i, (first, value) in enumerate(group):
+        j = after[i]
+        while j < len(group):
+            second, other = group[j]
+            if value == other:
+                j = after[j]
+            else:
+                yield first, second
+                j += 1
+
+
 def contradictions(rows: list[Json]) -> list[Json]:
     """Explicit topic disagreement, plus a deliberately narrow opposite-wording heuristic."""
     issues = []
-    by_topic: dict[str, list[Json]] = {}
-    by_words: dict[str, list[Json]] = {}
+    by_topic: dict[str, list[tuple[str, str | bool]]] = {}
+    by_words: dict[str, list[tuple[str, str | bool]]] = {}
     seen = set()
     for row in rows:
         if row["state"] != ACTIVE or row["kind"] in {"task", "issue"}:
             continue
-        topic = row["topic"]
+        key, topic = row["id"], row["topic"]
         if topic:
-            by_topic.setdefault(topic, []).append(row)
-        base, _ = _polarity(row["text"])
+            value = _norm(row["value"] or row["text"])
+            by_topic.setdefault(topic, []).append((key, value))
+        base, negative = _polarity(row["text"])
         if base:
-            by_words.setdefault(base, []).append(row)
+            by_words.setdefault(base, []).append((key, negative))
     for groups, exact in ((by_topic, True), (by_words, False)):
-        for group in groups.values():
-            for first, second in combinations(group, 2):
-                pair = (first["id"], second["id"])
-                if pair in seen:
-                    continue
-                if exact:
-                    conflict = _norm(first["value"] or first["text"]) != _norm(
-                        second["value"] or second["text"]
-                    )
-                else:
-                    conflict = _polarity(first["text"])[1] != _polarity(second["text"])[1]
-                if conflict:
+        for name, group in groups.items():
+            if len(group) < 2:
+                continue
+            message = (
+                "Conflicting values for " + name
+                if exact
+                else "Possible opposite instructions. Review the wording."
+            )
+            for pair in _disagreements(group):
+                if pair not in seen:
                     seen.add(pair)
-                    issues.append(
-                        finding(
-                            "contradiction",
-                            "Conflicting values for " + first["topic"]
-                            if exact
-                            else "Possible opposite instructions. Review the wording.",
-                            *pair,
-                        )
-                    )
+                    issues.append(finding("contradiction", message, *pair))
     return issues
 
 
@@ -420,7 +430,15 @@ def session_findings(
 ) -> list[Json]:
     issues = []
     active = [s for s in state.sessions.values() if not s["ended"]]
-    for session in active:
+    dirty = {f["path"] for f in snapshot["files"]}
+    # Share Git answers only within this assessment. A later read may have
+    # different heads or newly available history, even for the same pair.
+    relation = cache(ancestry)
+    owners: dict[str, list[int]] = {}
+    for index, session in enumerate(active):
+        paths = set(session["paths"])
+        for path in paths:
+            owners.setdefault(path, []).append(index)
         key = session["id"]
         owner = session["worktree"]
         if owner not in heads:
@@ -434,7 +452,7 @@ def session_findings(
                 )
             )
         if owner != wt and session["head"] != snapshot["head"]:
-            direction = ancestry(session["head"], snapshot["head"])
+            direction = relation(session["head"], snapshot["head"])
             if direction in {"diverged", "unknown"}:
                 issues.append(
                     finding(
@@ -445,23 +463,31 @@ def session_findings(
                 issues.append(
                     finding("different-revision", "Linked session uses another Git revision.", key)
                 )
-        if owner != wt:
-            paths = sorted(set(session["paths"]) & {f["path"] for f in snapshot["files"]})
-            if paths:
-                issues.append(
-                    finding(
-                        "working-overlap",
-                        "Local edits overlap another worktree's session.",
-                        key,
-                        paths=paths,
-                    )
-                )
-    for left, right in combinations(active, 2):
-        common = sorted(set(left["paths"]) & set(right["paths"]))
-        if common:
+        if owner != wt and (shared := paths & dirty):
             issues.append(
                 finding(
-                    "overlap", "Active sessions share files.", left["id"], right["id"], paths=common
+                    "working-overlap",
+                    "Local edits overlap another worktree's session.",
+                    key,
+                    paths=sorted(shared),
+                )
+            )
+    # Only sessions sharing a path can overlap. Keep pair and path order
+    # stable since equal-priority findings compete for the same handoff budget.
+    for i, left in enumerate(active):
+        common: dict[int, list[str]] = {}
+        for path in set(left["paths"]):
+            for j in owners[path]:
+                if j > i:
+                    common.setdefault(j, []).append(path)
+        for j in sorted(common):
+            issues.append(
+                finding(
+                    "overlap",
+                    "Active sessions share files.",
+                    left["id"],
+                    active[j]["id"],
+                    paths=sorted(common[j]),
                 )
             )
     return issues

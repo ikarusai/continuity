@@ -1,0 +1,228 @@
+{
+  "cases": {
+    "revisions": {
+      "handoff_ms": {
+        "baseline": [
+          3893.572,
+          3913.017,
+          3892.092,
+          3795.611,
+          3799.249,
+          3837.809,
+          4255.445,
+          4285.786
+        ],
+        "candidate": [
+          259.069,
+          260.641,
+          261.612,
+          264.515,
+          264.438,
+          261.047,
+          346.683,
+          272.855
+        ]
+      },
+      "median_ms": {
+        "baseline": 3892.832,
+        "candidate": 263.025
+      },
+      "records": 160,
+      "reviews": 8,
+      "speedup": 14.8,
+      "status_git_calls": {
+        "baseline": {
+          "check-ignore": 1,
+          "config": 1,
+          "diff-tree": 160,
+          "merge-base": 160,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        },
+        "candidate": {
+          "check-ignore": 1,
+          "config": 1,
+          "diff-tree": 5,
+          "rev-list": 1,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        }
+      }
+    },
+    "rules": {
+      "handoff_ms": {
+        "baseline": [
+          1792.388,
+          1858.712,
+          1839.866,
+          1942.731,
+          2013.362,
+          1803.044,
+          1823.509,
+          1846.628
+        ],
+        "candidate": [
+          329.684,
+          337.385,
+          369.997,
+          391.981,
+          462.768,
+          371.04,
+          365.447,
+          364.892
+        ]
+      },
+      "median_ms": {
+        "baseline": 1843.247,
+        "candidate": 367.722
+      },
+      "records": 1000,
+      "reviews": 999,
+      "speedup": 5.01,
+      "status_git_calls": {
+        "baseline": {
+          "check-ignore": 1,
+          "config": 1,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        },
+        "candidate": {
+          "check-ignore": 1,
+          "config": 1,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        }
+      }
+    },
+    "sessions": {
+      "handoff_ms": {
+        "baseline": [
+          2778.902,
+          2738.498,
+          2838.782,
+          2864.271,
+          2766.628,
+          2880.159,
+          2775.98,
+          2721.753
+        ],
+        "candidate": [
+          234.831,
+          218.684,
+          236.937,
+          231.407,
+          225.257,
+          230.018,
+          217.972,
+          221.345
+        ]
+      },
+      "median_ms": {
+        "baseline": 2777.441,
+        "candidate": 227.637
+      },
+      "records": 100,
+      "reviews": 100,
+      "speedup": 12.2,
+      "status_git_calls": {
+        "baseline": {
+          "check-ignore": 1,
+          "config": 1,
+          "merge-base": 200,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        },
+        "candidate": {
+          "check-ignore": 1,
+          "config": 1,
+          "merge-base": 2,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        }
+      }
+    },
+    "tasks": {
+      "handoff_ms": {
+        "baseline": [
+          255.762,
+          268.551,
+          267.966,
+          260.54,
+          258.156,
+          257.119,
+          260.381,
+          263.985
+        ],
+        "candidate": [
+          260.896,
+          257.938,
+          256.803,
+          257.24,
+          261.295,
+          258.492,
+          259.579,
+          262.47
+        ]
+      },
+      "median_ms": {
+        "baseline": 260.461,
+        "candidate": 259.036
+      },
+      "records": 1000,
+      "reviews": 0,
+      "speedup": 1.01,
+      "status_git_calls": {
+        "baseline": {
+          "check-ignore": 1,
+          "config": 1,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        },
+        "candidate": {
+          "check-ignore": 1,
+          "config": 1,
+          "rev-parse": 4,
+          "status": 1,
+          "symbolic-ref": 2,
+          "worktree": 1
+        }
+      }
+    }
+  },
+  "command": [
+    "handoff",
+    "--to",
+    "codex",
+    "--json",
+    "--task",
+    "record-39",
+    "--budget",
+    "800"
+  ],
+  "git": "git version 2.54.0 (Apple Git-157)",
+  "pairs": 8,
+  "python": "3.12.13",
+  "source_sha256": {
+    "baseline": "afc19c02f1ed6219373ccc775ce7fce33217325ab5def73bb6c882130eaee5c3",
+    "candidate": "47f9fbb69541d815f301989becfab8e8814aa9069dad5fbbfa37e51b19c3704d"
+  },
+  "system": [
+    "Darwin",
+    "26.7.3",
+    "arm64"
+  ]
+}

@@ -48,7 +48,7 @@ For a snapshot the Git adapter reads HEAD and the symbolic branch, obtains [mach
 
 The snapshot stamp covers the revision, branch, restricted tracked change flag and ordered file list. Each file includes porcelain XY status, a digest of its staged mode, object IDs and stages, plus its current content digest and executable bit or a deletion marker. This catches two edits with identical short status. A clean tracked file needs no additional content read by Continuity. Git may do its own stat and content checks.
 
-For imported briefs, the view groups active anchors by commit. It tests ancestry once per distinct revision and requests changed names in literal path batches of up to 32. A changed, unavailable or newly restricted anchor requires review. See the [scale measurements](../benchmark/README.md#scaling-imported-history).
+For imported briefs, the view groups eligible file and directory anchors by commit. A single old revision gets one ancestry check. For several revisions, a [bounded walk](https://git-scm.com/docs/git-rev-list) of up to 2,048 commits from the captured HEAD establishes reachability for recent ancestors. Older commits and missing history still get individual checks. [Git diff-tree](https://git-scm.com/docs/git-diff-tree) compares up to 32 commit and path pairs per batch. Each changed name counts only against the paths requested for its own revision. The individual comparison remains the fallback for incomplete batch output. Dirty, changed, unavailable or newly restricted anchors require review. See the [history benchmarks](../benchmark/README.md#runtime-comparison).
 
 The adapter uses [Git ignore rules](https://git-scm.com/docs/git-check-ignore), including `--no-index` for tracked paths, plus the built-in and project policies. It skips submodule internals and relies on the local Git index, including sparse or assume-unchanged settings. It cannot attest to files outside that scope, ignored build inputs, external dependencies, the test environment or transient edits reverted before recapture.
 
@@ -57,10 +57,10 @@ A snapshot fails closed on a visible changed link, unsupported byte encoding, mo
 ## Authority and conflict resolution
 
 - A requirement, decision, constraint, dependency or convention is a suggestion until an explicit developer action. Tasks and issues can be entered by an agent. All imported records start as suggestions.
-- An accepted replacement names an active record of the same kind. The previous choice and its rejected alternatives remain in history. Shared topic values and narrow opposite-wording checks produce review findings. They cannot resolve semantic ambiguity.
+- An accepted replacement names an active record of the same kind. The previous choice and its rejected alternatives remain in history. Shared topic values and narrow opposite-wording checks produce review findings. The comparison normalizes each value once and skips runs of matching values. Explicit disagreements take precedence over wording warnings for the same pair. These checks cannot resolve semantic ambiguity.
 - Changes to a prerequisite propagate a review requirement through the dependency graph. Revisit prerequisites in order. Use `relink` after checking the current assumptions. This preserves the previous edges and reason in history.
 - Work depending on an unfinished task or issue is blocked. A new memory event, reported failure or change in the latest test evidence can make a checkpoint stale even when Git has not moved.
-- Sessions declare file scope. Continuity intersects open session scopes and compares local changes with the actual dirty paths of linked worktrees that have an open session. Ancestry distinguishes a different revision from unknown or divergent histories. Unregistered editors may still race with you.
+- Sessions declare file scope. Continuity indexes open sessions by path and compares local changes with the actual dirty paths of linked worktrees that have an open session. Ancestry distinguishes a different revision from unknown or divergent histories. Sessions with the same pair of commits share one ancestry lookup within a single assessment. The next read checks again. Unregistered editors may still race with you.
 - Commands that accept `--at` perform compare-and-append against the project event number. A Git edit and a project event are different changes. Check both when resuming.
 
 ## What a passing run means
@@ -96,4 +96,4 @@ The default meter is `ceil(UTF-8 bytes / 4)`. The byte ratio is configurable. Bu
 
 ## Operational limits
 
-Replay validates the entire event chain on access. Storage and the cost of a fresh projection grow with retained history. Conflict checks can compare many pairs of related records. A standalone dashboard includes the complete filtered view in addition to a bounded handoff. Use a handoff for model input. Long-lived high-volume projects should monitor state size and retain backups. See [state and recovery](state.md) and [the security model](../SECURITY.md).
+Replay validates the entire event chain on access. Storage and the cost of a fresh projection grow with retained history. Every conflicting pair still gets a finding, so input with many genuine disagreements or shared file scopes can produce a quadratic number of findings. A standalone dashboard includes the complete filtered view in addition to a bounded handoff. Use a handoff for model input. Long-lived high-volume projects should monitor state size and retain backups. See [state and recovery](state.md) and [the security model](../SECURITY.md).

@@ -101,9 +101,12 @@ def _changed_anchors(
             stale.add(row["id"])
         elif anchor["commit"] != head:
             by_commit.setdefault(anchor["commit"], []).append(row)
-    for commit, records in by_commit.items():
-        paths = sorted({path for row in records for path in row["paths"]})
-        changed = git.changed_paths_since(commit, paths, head)
+    anchors = {
+        commit: sorted({path for row in records for path in row["paths"]})
+        for commit, records in by_commit.items()
+    }
+    for commit, changed in git.changed_anchors(anchors, head).items():
+        records = by_commit[commit]
         stale.update(row["id"] for row in records if changed.intersection(row["paths"]))
     return stale
 

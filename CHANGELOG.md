@@ -13,6 +13,12 @@ First standalone candidate for the local Continuity CLI.
 - Read-only offline HTML dashboard, privacy controls, backup, migration and crash recovery.
 - Gatehouse demonstration, recorded interruption, JSON Schema contracts, synthetic Gatehouse and Switchyard benchmarks, CI and repeatable package builds.
 
+### Performance
+
+- Batch Git comparisons across recent revisions and share ancestry checks between sessions during a single read.
+- Skip repeated comparisons between matching rules and between sessions with disjoint file scopes. Preserve every warning and its position in the handoff ranking.
+- Add a [paired CLI benchmark](benchmark/README.md#runtime-comparison) that checks output equivalence against a trusted earlier checkout.
+
 ### Compatibility
 
 The separate 0.1.1 ledger can supply a reviewed JSON brief. Imported records are suggestions. Existing ledgers and installations stay untouched. The new SQLite store uses container v2 and event v1. Review the [migration notes](docs/state.md#backup-and-migration) and [legacy adapter](docs/integrations.md#continuity-011).

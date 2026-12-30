@@ -17,6 +17,7 @@ OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 MAX_FILES = 4096
 MAX_FILE = 32 << 20
 MAX_TOTAL = 128 << 20
+PATH_BATCH = 32
 
 
 def _decode(raw: bytes) -> str:
@@ -201,13 +202,13 @@ class Git:
 
     def index(self, paths: list[str]) -> dict[str, list[str]]:
         entries: dict[str, list[str]] = {}
-        for offset in range(0, len(paths), 32):
+        for offset in range(0, len(paths), PATH_BATCH):
             raw = self.git(
                 "ls-files",
                 "--stage",
                 "-z",
                 "--",
-                *paths[offset : offset + 32],
+                *paths[offset : offset + PATH_BATCH],
                 options=("--literal-pathspecs",),
             ).stdout
             for row in _decode(raw).split("\0"):
@@ -271,6 +272,73 @@ class Git:
         scope = {"head": head, "branch": branch, "files": files, "restricted_tracked": incomplete}
         return {**scope, "stamp": digest(canonical(scope))}
 
+    def changed_anchors(
+        self, anchors: dict[str, list[str]], head: str | None
+    ) -> dict[str, set[str]]:
+        """Check a history of commit/path anchors without one process per revision."""
+        if len(anchors) < 2 or not head or not OID.fullmatch(head):
+            return {c: self.changed_paths_since(c, paths, head) for c, paths in anchors.items()}
+
+        # A positive hit proves reachability. A miss might just be beyond the
+        # bounded walk, so use the usual ancestry check for every such commit.
+        walk = self.git("rev-list", "--max-count=2048", head, "--", ok=(0, 128))
+        recent = set(_decode(walk.stdout).splitlines()) if walk.returncode == 0 else set()
+        changed: dict[str, set[str]] = {}
+        pending = []
+        for commit, paths in anchors.items():
+            if commit in recent and OID.fullmatch(commit) and commit != head:
+                changed[commit] = set()
+                pending.extend((commit, path) for path in paths)
+            else:
+                changed[commit] = self.changed_paths_since(commit, paths, head)
+        for i in range(0, len(pending), PATH_BATCH):
+            batch: dict[str, list[str]] = {}
+            for commit, path in pending[i : i + PATH_BATCH]:
+                batch.setdefault(commit, []).append(path)
+            for commit, paths in self._compare_batch(batch, head).items():
+                changed[commit].update(paths)
+        return changed
+
+    def _compare_batch(self, batch: dict[str, list[str]], head: str) -> dict[str, set[str]]:
+        # Git treats the second commit on each line as the first one's parent.
+        # Only the set of changed names matters, so put the unique ID first.
+        raw = self.git(
+            "diff-tree",
+            "--stdin",
+            "--always",
+            "--no-abbrev-commit",
+            "--no-ext-diff",
+            "--no-textconv",
+            "--no-renames",
+            "--name-status",
+            "-z",
+            "-r",
+            "--",
+            *sorted({p for paths in batch.values() for p in paths}),
+            data="".join(f"{commit} {head}\n" for commit in batch).encode(),
+            options=("--literal-pathspecs",),
+        ).stdout
+        # --always includes unchanged commits. With renames off each status
+        # consumes exactly one NUL-delimited name, even if it looks like an ID.
+        fields = iter(_decode(raw).removesuffix("\0").split("\0"))
+        changed: dict[str, set[str]] = {}
+        current = None
+        for field in fields:
+            if field in batch and field not in changed:
+                current = field
+                changed[current] = set()
+            elif current and field in {"A", "D", "M", "T"} and (name := next(fields, None)):
+                changed[current].update(
+                    p for p in batch[current] if name == p or name.startswith(p + "/")
+                )
+            else:
+                break
+        else:
+            if changed.keys() == batch.keys() and raw.endswith(b"\0"):
+                return changed
+        # Unrecognized or incomplete output cannot attest to a clean anchor.
+        return {c: self.changed_paths_since(c, paths, head) for c, paths in batch.items()}
+
     def changed_paths_since(self, commit: str, paths: list[str], head: str | None) -> set[str]:
         """Resolve ancestry once, then compare only the selected file and directory anchors."""
         if head == commit or not paths:
@@ -278,8 +346,8 @@ class Git:
         if self.ancestry(commit, head) not in {"same", "behind"}:
             return set(paths)
         changed: set[str] = set()
-        for n in range(0, len(paths), 32):
-            group = paths[n : n + 32]
+        for n in range(0, len(paths), PATH_BATCH):
+            group = paths[n : n + PATH_BATCH]
             raw = self.git(
                 "diff-tree",
                 "--no-commit-id",
