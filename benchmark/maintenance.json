@@ -1,0 +1,8 @@
+[
+  ["scopes", "Sort and deduplicate permissions.", "Stable order keeps the permission list readable and prevents duplicate entries."],
+  ["locale", "Fall back to English for unknown locales.", "An obsolete preference must still allow the settings screen to open."],
+  ["delay", "Cap retry delays at 32 seconds.", "A stalled request must not block the rest of the page indefinitely."],
+  ["label", "Use Unnamed for a blank display label.", "Whitespace alone produces an empty option in the account selector."],
+  ["size", "Clamp list pages to 100 entries.", "The client needs a predictable maximum response size."],
+  ["logs", "Limit diagnostic logs to status and route.", "User attributes are unnecessary for this diagnostic counter."]
+]

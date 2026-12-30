@@ -1,0 +1,22 @@
+# Changelog
+
+## 0.2.0rc1 · Unreleased
+
+First standalone candidate for the local Continuity CLI.
+
+### Added
+
+- Structured project memory, suggestion review, explicit supersession, prerequisite history and contradiction warnings.
+- Git-aware checkpoints, changed file fingerprints, linked worktree sessions, overlapping edit and stale state detection.
+- Named local checks with per-invocation approval, explicit test evidence, replay comparisons and failure memory.
+- Task-specific text and JSON for Codex, Claude Code, ChatGPT, local models and generic recipients. Pluggable retrieval, counters and rendering.
+- Read-only offline HTML dashboard, privacy controls, backup, migration and crash recovery.
+- Gatehouse demonstration, recorded interruption, JSON Schema contracts, synthetic Gatehouse and Switchyard benchmarks, CI and repeatable package builds.
+
+### Compatibility
+
+The separate 0.1.1 ledger can supply a reviewed JSON brief. Imported records are suggestions. Existing ledgers and installations stay untouched. The new SQLite store uses container v2 and event v1. Review the [migration notes](docs/state.md#backup-and-migration) and [legacy adapter](docs/integrations.md#continuity-011).
+
+### Known limits
+
+Local state is per checkout family. Token counts are estimates by default. A developer must evaluate test relevance, resolve conflicting instructions and review exported content. See the [verification record](docs/verification.md) for actual platform coverage. No hosted release or provider endorsement is implied.

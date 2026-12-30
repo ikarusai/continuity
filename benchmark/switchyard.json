@@ -1,0 +1,2022 @@
+{
+  "cases": [
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 996,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1986,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1999,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 253,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 253,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 374,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 374,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 558,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "dedup"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 996,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 988,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1999,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1986,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 248,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 251,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 378,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 554,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 553,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "pager"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 989,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 992,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1984,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1990,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 250,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 251,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 379,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 378,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 547,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 557,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "sorting"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 992,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 986,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1994,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1988,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 254,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 247,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 378,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 559,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 553,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "lease"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 995,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 996,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1994,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1986,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 250,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 250,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 381,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 371,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 555,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "delay"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 989,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 998,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1988,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1992,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 249,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 249,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 375,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 376,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 554,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 554,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "retry"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 999,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 986,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1991,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1988,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 252,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 0,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 254,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 381,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 550,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 554,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "budget"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 996,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1990,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1999,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 251,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 378,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 546,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 558,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "cancellation"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 997,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 986,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1993,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 380,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 372,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 558,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "capacity"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 993,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1994,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 248,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 376,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 549,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 556,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "routing"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 993,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 998,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1992,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1989,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 251,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 255,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 383,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 554,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "progress"
+    },
+    {
+      "samples": {
+        "1000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 996,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 989,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "2000": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2000,
+            "evidence": 1,
+            "facts": 2
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 1990,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "256": {
+          "description": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 255,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 256,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 0,
+            "decision": 1,
+            "estimated_tokens": 248,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "384": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 382,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 384,
+            "evidence": 1,
+            "facts": 2
+          }
+        },
+        "560": {
+          "description": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 2
+          },
+          "full": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 2553,
+            "evidence": 1,
+            "facts": 2
+          },
+          "tail": {
+            "attempt": 0,
+            "decision": 0,
+            "estimated_tokens": 560,
+            "evidence": 1,
+            "facts": 0
+          },
+          "task_id": {
+            "attempt": 1,
+            "decision": 1,
+            "estimated_tokens": 559,
+            "evidence": 1,
+            "facts": 2
+          }
+        }
+      },
+      "task": "quiet"
+    }
+  ],
+  "events": 193,
+  "meter": "UTF-8 bytes / 4",
+  "schema": "continuity.switchyard/v1",
+  "sessions": 24,
+  "totals": {
+    "1000": {
+      "description": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 11935,
+        "evidence": 12,
+        "facts": 24
+      },
+      "full": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 30636,
+        "evidence": 12,
+        "facts": 24
+      },
+      "tail": {
+        "attempt": 3,
+        "decision": 3,
+        "estimated_tokens": 12000,
+        "evidence": 12,
+        "facts": 4
+      },
+      "task_id": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 11915,
+        "evidence": 12,
+        "facts": 24
+      }
+    },
+    "2000": {
+      "description": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 23918,
+        "evidence": 12,
+        "facts": 24
+      },
+      "full": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 30636,
+        "evidence": 12,
+        "facts": 24
+      },
+      "tail": {
+        "attempt": 9,
+        "decision": 9,
+        "estimated_tokens": 24000,
+        "evidence": 12,
+        "facts": 16
+      },
+      "task_id": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 23894,
+        "evidence": 12,
+        "facts": 24
+      }
+    },
+    "256": {
+      "description": {
+        "attempt": 0,
+        "decision": 12,
+        "estimated_tokens": 3030,
+        "evidence": 12,
+        "facts": 24
+      },
+      "full": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 30636,
+        "evidence": 12,
+        "facts": 24
+      },
+      "tail": {
+        "attempt": 0,
+        "decision": 0,
+        "estimated_tokens": 3072,
+        "evidence": 5,
+        "facts": 0
+      },
+      "task_id": {
+        "attempt": 2,
+        "decision": 12,
+        "estimated_tokens": 3013,
+        "evidence": 12,
+        "facts": 24
+      }
+    },
+    "384": {
+      "description": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 4560,
+        "evidence": 12,
+        "facts": 24
+      },
+      "full": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 30636,
+        "evidence": 12,
+        "facts": 24
+      },
+      "tail": {
+        "attempt": 0,
+        "decision": 0,
+        "estimated_tokens": 4608,
+        "evidence": 8,
+        "facts": 0
+      },
+      "task_id": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 4544,
+        "evidence": 12,
+        "facts": 24
+      }
+    },
+    "560": {
+      "description": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 6659,
+        "evidence": 12,
+        "facts": 24
+      },
+      "full": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 30636,
+        "evidence": 12,
+        "facts": 24
+      },
+      "tail": {
+        "attempt": 0,
+        "decision": 0,
+        "estimated_tokens": 6720,
+        "evidence": 11,
+        "facts": 0
+      },
+      "task_id": {
+        "attempt": 12,
+        "decision": 12,
+        "estimated_tokens": 6669,
+        "evidence": 12,
+        "facts": 24
+      }
+    }
+  },
+  "transcript_tokens": 2553,
+  "trials": 12
+}

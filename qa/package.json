@@ -1,0 +1,15 @@
+{
+  "name": "continuity-local-qa",
+  "version": "0.2.0-rc.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node browser.mjs",
+    "format": "prettier --check '*.mjs' '../src/continuity/web/*.{css,js}'"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "playwright": "1.66.1",
+    "prettier": "3.10.3"
+  }
+}

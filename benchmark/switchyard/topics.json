@@ -1,0 +1,170 @@
+[
+  {
+    "id": "dedup",
+    "task": "Preserve the order of duplicate jobs",
+    "requirements": [
+      "Keep only the first occurrence of each job.",
+      "Retain the original arrival order."
+    ],
+    "original": "Alphabetize the unique identifiers.",
+    "decision": "Use an insertion-ordered mapping.",
+    "reason": "Queue position decides who gets the next worker.",
+    "attempt": "Sorted all unique job identifiers.",
+    "outcome": "The reverse queue lost its arrival order.",
+    "expected_exit": 0
+  },
+  {
+    "id": "pager",
+    "task": "Limit the size of a dispatch page",
+    "requirements": [
+      "A page must never contain more than its requested limit.",
+      "A zero count returns an empty list."
+    ],
+    "original": "Include the cursor at both ends.",
+    "decision": "Use a half-open slice from the supplied offset.",
+    "reason": "Adjacent pages should never deliver the same job twice.",
+    "attempt": "Added one to the upper index.",
+    "outcome": "The next page started with a duplicate.",
+    "expected_exit": 1
+  },
+  {
+    "id": "sorting",
+    "task": "Keep equal priority jobs in arrival order",
+    "requirements": [
+      "Higher priority jobs go first.",
+      "Preserve FIFO among ties without mutating the input."
+    ],
+    "original": "Break ties using the job identifier.",
+    "decision": "Use a stable descending priority sort.",
+    "reason": "Identifiers encode tenant details unrelated to queue order.",
+    "attempt": "Sorted equal priorities alphabetically.",
+    "outcome": "A later job moved ahead of its predecessor.",
+    "expected_exit": 0
+  },
+  {
+    "id": "lease",
+    "task": "Correct worker lease expiry",
+    "requirements": [
+      "A worker lease expires at the exact deadline.",
+      "A worker can finish one second before its deadline."
+    ],
+    "original": "Let the previous holder keep the deadline second.",
+    "decision": "Use an exclusive upper timestamp.",
+    "reason": "Two workers must never own the deadline instant.",
+    "attempt": "Allowed equality when comparing lease expiry.",
+    "outcome": "Ownership overlapped at the transfer instant.",
+    "expected_exit": 1
+  },
+  {
+    "id": "delay",
+    "task": "Cap the exponential delay for retries",
+    "requirements": [
+      "The first retry waits one second.",
+      "No backoff may exceed 64 seconds."
+    ],
+    "original": "Increase the interval without a ceiling.",
+    "decision": "Clamp the exponent to six before raising two.",
+    "reason": "Bound resource use even after a long outage.",
+    "attempt": "Doubled the wait indefinitely.",
+    "outcome": "The eighth attempt waited too long.",
+    "expected_exit": 0
+  },
+  {
+    "id": "retry",
+    "task": "Stop retry attempts at the configured limit",
+    "requirements": [
+      "The attempt counter starts at zero.",
+      "A limit of zero disables every attempt."
+    ],
+    "original": "Count the first try separately from retries.",
+    "decision": "Use a strict comparison with the total attempt limit.",
+    "reason": "A hard quota applies across the initial dispatch and replays.",
+    "attempt": "Permitted attempts equal to the configured limit.",
+    "outcome": "The dispatcher issued one extra request.",
+    "expected_exit": 1
+  },
+  {
+    "id": "budget",
+    "task": "Prevent negative queue credit balances",
+    "requirements": [
+      "Remaining credits may never go below zero.",
+      "Charge only the reported cost when enough credit remains."
+    ],
+    "original": "Allow a temporary credit deficit.",
+    "decision": "Clamp the remaining balance after subtraction.",
+    "reason": "The credit display also supplies an unsigned counter.",
+    "attempt": "Subtracted job costs without a floor.",
+    "outcome": "A small balance became negative.",
+    "expected_exit": 0
+  },
+  {
+    "id": "cancellation",
+    "task": "Reject cancellation of archived jobs",
+    "requirements": [
+      "Only queued or running jobs can be cancelled.",
+      "Done and archived states must remain immutable."
+    ],
+    "original": "Exclude only the done state.",
+    "decision": "Allow cancellation only for known live states.",
+    "reason": "New terminal states should be safe by default.",
+    "attempt": "Compared the state with done alone.",
+    "outcome": "An archived job was cancellable.",
+    "expected_exit": 1
+  },
+  {
+    "id": "capacity",
+    "task": "Report available worker capacity after downsizing",
+    "requirements": [
+      "Available slots must be nonnegative.",
+      "Count each currently active worker once."
+    ],
+    "original": "Expose the signed deficit as available slots.",
+    "decision": "Return the nonnegative difference between workers and active jobs.",
+    "reason": "The scheduler consumes a count of assignable slots.",
+    "attempt": "Returned raw capacity minus active jobs.",
+    "outcome": "Shrinking the pool produced negative capacity.",
+    "expected_exit": 0
+  },
+  {
+    "id": "routing",
+    "task": "Normalize routing labels across locales",
+    "requirements": [
+      "Trim whitespace at both ends of each queue label.",
+      "Treat equivalent Unicode case variants as one route."
+    ],
+    "original": "Lowercase labels without changing their length.",
+    "decision": "Apply whitespace stripping and Unicode case folding.",
+    "reason": "The same tenant can supply labels through two locales.",
+    "attempt": "Called lowercase directly on the raw label.",
+    "outcome": "Surrounding spaces still created distinct queues.",
+    "expected_exit": 1
+  },
+  {
+    "id": "progress",
+    "task": "Round completed job progress down",
+    "requirements": [
+      "Report only completed percentage points.",
+      "An empty queue reports zero percent."
+    ],
+    "original": "Round the fraction to the nearest integer.",
+    "decision": "Use integer floor division with an explicit empty case.",
+    "reason": "A progress display must never overstate completed work.",
+    "attempt": "Rounded the percentage to the nearest integer.",
+    "outcome": "Two of three jobs displayed sixty-seven percent.",
+    "expected_exit": 0
+  },
+  {
+    "id": "quiet",
+    "task": "Honor quiet hours across midnight",
+    "requirements": [
+      "An overnight window covers both sides of midnight.",
+      "Allow dispatch at the exact end hour."
+    ],
+    "original": "Assume the start hour precedes the end hour.",
+    "decision": "Split wrapping windows into two hour ranges.",
+    "reason": "Operators can schedule a single overnight pause.",
+    "attempt": "Compared all hours using one increasing interval.",
+    "outcome": "Jobs ran during the nightly pause.",
+    "expected_exit": 1
+  }
+]

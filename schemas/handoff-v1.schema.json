@@ -1,0 +1,156 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ikarus:continuity:handoff:v1",
+  "title": "Continuity handoff v1",
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "continuity.handoff/v1"
+    },
+    "to": {
+      "type": "string"
+    },
+    "task": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "git": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branch": {
+          "type": "string"
+        },
+        "stamp": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      },
+      "required": [
+        "head",
+        "branch",
+        "stamp"
+      ],
+      "additionalProperties": false
+    },
+    "checkpoint": {
+      "enum": [
+        "none",
+        "matching",
+        "stale"
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "safety": {
+      "type": "string"
+    },
+    "guidance": {
+      "type": "string"
+    },
+    "meter": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "estimate",
+            "tokenizer"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "budget": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "budget"
+      ],
+      "additionalProperties": false
+    },
+    "omitted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          },
+          "authority": {
+            "enum": [
+              "developer",
+              "agent",
+              "suggestion",
+              "observation",
+              "reported"
+            ]
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "text",
+          "paths",
+          "status",
+          "authority"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "to",
+    "task",
+    "revision",
+    "git",
+    "checkpoint",
+    "warnings",
+    "safety",
+    "guidance",
+    "meter",
+    "omitted",
+    "items"
+  ],
+  "additionalProperties": false
+}

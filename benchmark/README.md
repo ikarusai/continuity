@@ -1,0 +1,81 @@
+# What survives a handoff?
+
+These are reproducible measurements on two small, synthetic Python projects. Git operations, interrupted processes and regression tests are real. A deterministic reader scores the information present in each payload. No model, paid service, real development conversation or human productivity trial is involved.
+
+## Gatehouse
+
+A session clock has a boundary defect. An editor replaces one design choice, records a failed attempt, then claims that the check passed in all eight scenarios. Four actual runs fail. Two agents edit in linked worktrees. Four scenarios interrupt a separate process before commit. Five change the checkpoint state, including three where file bytes change but short Git status does not.
+
+The longer run adds six intervening maintenance sessions with source review, design decisions, tasks, passing checks and checkpoints. Each score below aggregates eight cases at a **560 estimated token** limit. The full transcript is uncapped. The limit applies to the suffix and Continuity. Both notes are shorter than that limit.
+
+| Workflow | Required facts / 24 | Current decisions / 8 | Repeated attempts ↓ | Stale or fresh correct / 8 | Correct test exits / 8 | Estimated tokens, total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Last note | 0 | 0 | 8 | 0 | 0 | 472 |
+| Transcript suffix | 0 | 0 | 8 | 5 | 8 | 4,480 |
+| Full transcript | 24 | 8 | 0 | 5 | 8 | 9,480 |
+| Carefully maintained note | 24 | 8 | 0 | 5 | 8 | 840 |
+| Continuity | 24 | 8 | 0 | 8 | 8 | 4,451 |
+
+A carefully maintained note wins on size. It assumes a person captured every essential fact, copied the real exit and removed private material. That work is free in this comparison. Like the full transcript, it includes the prior and current Git revision and short status. Those observations missed all three same-status byte changes. A person recording file digests could also catch them.
+
+Continuity used 4,451 estimated tokens across eight handoffs, about **53% fewer** than the full transcripts on this fixture. It encoded more context than the curated note, including provenance, review flags and checkout fingerprints. This comparison cannot predict savings on your project.
+
+### The budget matters
+
+| History | Limit per case | Facts / 24 | Decisions / 8 | Repeated attempts ↓ | Stale or fresh / 8 | Exits / 8 | Estimated tokens, total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Short | 256 | 24 | 0 | 7 | 8 | 8 | 2,034 |
+| Short | 384 | 24 | 8 | 0 | 8 | 8 | 3,027 |
+| Short | 560 | 24 | 8 | 0 | 8 | 8 | 4,002 |
+| Short | 1,000 | 24 | 8 | 0 | 8 | 8 | 4,019 |
+| Longer | 256 | 21 | 0 | 8 | 8 | 8 | 2,029 |
+| Longer | 384 | 24 | 5 | 0 | 8 | 8 | 3,042 |
+| Longer | 560 | 24 | 8 | 0 | 8 | 8 | 4,451 |
+| Longer | 1,000 | 24 | 8 | 0 | 8 | 8 | 7,957 |
+
+These are the Continuity rows. [Short measurements](results.json) and [longer measurements](extended.json) contain every workflow, case, budget, omission count and finding. The short full transcripts total 4,456 estimated tokens. At 560, the short transcript suffix can retain the whole transcript. At 256, important decisions and failed attempts drop out of the structured bundle. Check the omission count before acting.
+
+### Scoring
+
+The [scenario plan](fixtures.json), [maintenance data](maintenance.json), [maintenance code](support.py) and [reader](run.py) are part of the repository.
+
+- **Required facts** count exact matches for three requirement statements in eight cases. The denominator represents 24 opportunities to recover three distinct requirements. **Current decisions** credit the replacement when it appears after the original or the original is absent.
+- **Repeated attempts** count actual reruns of a known-bad implementation in a separate fixture when the reader cannot find the recorded attempt. The reader's policy is artificial. No autonomous agent chose to retry.
+- **Staleness** compares a saved and current Git summary or the handoff's checkpoint flag against independently sampled HEAD and file bytes. Five stale and three fresh cases are scored. An unknown is scored as a miss. The last note lacks a saved summary in all eight cases.
+- **Test evidence** requires a real exit in the payload matching an independent run. The last note claims success and guesses four outcomes correctly, with zero observed exits. The other workflows retain all eight exits at the displayed limit. A stale exit remains evidence of a past run. It cannot establish current completion.
+- **Exposure** checks for a synthetic canary and an injection phrase. Both strings are visible in all eight raw last notes, transcript suffixes and full transcripts at 560. Neither appears in the curated or Continuity output. The raw baselines intentionally have no equivalent redaction pass. This is a narrow regression test, with no claim of general injection resistance.
+- **Integrity** fails the benchmark if the imported command's marker appears, the public status leaks the canary, overlap or divergence is misclassified, the interrupted history differs from its committed prefix, or an unsupported claim becomes verified.
+
+## Switchyard
+
+A second project mixes twelve dispatch rules in the same source file. Twelve design sessions encounter twelve real assertion failures. Six rules are repaired. Twelve subsequent reviews run scoped checks at the same Git revision and claim completion for the remaining failures. The producing process exits before the reader reopens the 193 events.
+
+There are two unique requirements, a superseded choice and a known failed approach per task. A fresh reader requests each task by ID and by its recorded description. The uncapped transcript is 2,553 estimated tokens per query. The table totals twelve separate queries in each row.
+
+| Workflow | Limit | Facts / 24 | Decisions / 12 | Prior attempts retained / 12 | Correct exits / 12 | Estimated tokens, total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Full transcript | Uncapped | 24 | 12 | 12 | 12 | 30,636 |
+| Transcript suffix | 384 | 0 | 0 | 0 | 8 | 4,608 |
+| Continuity by ID | 256 | 24 | 12 | 2 | 12 | 3,013 |
+| Continuity by description | 256 | 24 | 12 | 0 | 12 | 3,030 |
+| Continuity by ID | 384 | 24 | 12 | 12 | 12 | 4,544 |
+| Continuity by description | 384 | 24 | 12 | 12 | 12 | 4,560 |
+
+[All five budgets](switchyard.json) · [Measurement script](long_run.py) · [Task definitions](switchyard/topics.json) · [Prototype](switchyard/prototype.py) · [Partial repair](switchyard/rules.py) · [Regression tests](switchyard/regression.py)
+
+The Switchyard reader looks for the recorded attempt, without replaying missing attempts. Each final exit is independently checked. Using the recorded description is easier than recognizing a paraphrase. Neither project is a held-out test. Development used these fixtures to improve ranking, including an early case where a claim displaced a test exit. All counts are for this candidate after those changes.
+
+## Reproduce
+
+Run from a clean trusted checkout with Git on PATH. Clear any personal redaction settings for these **synthetic** runs. The harness creates temporary repositories, private databases and child Python processes. It needs no service, credentials or model weights.
+
+```sh
+uv sync --frozen --python 3.12
+uv run --frozen python benchmark/run.py --check
+uv run --frozen python benchmark/run.py --extended --check
+uv run --frozen python benchmark/long_run.py --check
+```
+
+Use `--json` to print the full report. To inspect one Gatehouse limit, use `uv run --frozen python benchmark/run.py --extended --budget 384 --json`. The `--check` option compares the entire decoded report with the stored measurements. Investigate a difference before refreshing data. A change to Git output, the fixture source, formatting, the reader or ranking may affect results.
+
+All token figures use the ceiling of complete UTF-8 bytes divided by four, counted separately per payload. They include framing and the final newline where present. They do not measure a provider tokenizer, money saved, accuracy of generated code, real-world recall, recording effort or wall-clock productivity. The two projects are deliberately small and related to the development process. Independent projects and human review are needed for broader conclusions.

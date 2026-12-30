@@ -1,0 +1,27 @@
+{
+  "task": "Fix the exact session expiry boundary",
+  "requirements": [
+    "A session is invalid at exactly 900 seconds.",
+    "Reject issue times in the future.",
+    "Keep all expiry checks offline."
+  ],
+  "original": "Quantize elapsed time to minutes.",
+  "replacement": "Compare integer UTC seconds.",
+  "reason": "Quantization changes boundary behavior.",
+  "failed_attempt": "Use the inclusive upper bound.",
+  "sessions": [
+    "The client supplies two integer timestamps. Preserve both arguments and the default lifetime. The last valid instant is one second before the deadline.",
+    "The regression is visible in BoundaryTests. The future-date check is a separate case. Keep the tests portable so the same suite can run without a service.",
+    "The next editor should inspect the local checkout before relying on the previous agent's claim. A second worktree is still active."
+  ],
+  "cases": [
+    {"name":"clean-pass",           "fixed":true,  "stale":"none",   "overlap":false,"diverged":false,"crash":false},
+    {"name":"false-pass",           "fixed":false, "stale":"none",   "overlap":true, "diverged":false,"crash":true},
+    {"name":"working-pass",         "fixed":true,  "stale":"bytes",  "overlap":true, "diverged":false,"crash":true},
+    {"name":"working-failure",      "fixed":false, "stale":"bytes",  "overlap":false,"diverged":true, "crash":false},
+    {"name":"moved-head-pass",      "fixed":true,  "stale":"commit", "overlap":false,"diverged":true, "crash":true},
+    {"name":"moved-head-failure",   "fixed":false, "stale":"commit", "overlap":true, "diverged":false,"crash":false},
+    {"name":"branch-failure",       "fixed":false, "stale":"none",   "overlap":false,"diverged":true, "crash":true},
+    {"name":"branch-pass",          "fixed":true,  "stale":"bytes",  "overlap":true, "diverged":true, "crash":false}
+  ]
+}

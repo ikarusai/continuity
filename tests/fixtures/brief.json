@@ -1,0 +1,11 @@
+{
+  "head": "REPLACE_HEAD",
+  "review": [],
+  "open_work": [],
+  "entries": [
+    {"id": "boundary", "kind": "work", "text": "Test expiry", "paths": ["tests.txt"],
+     "commit": "REPLACE_HEAD", "depends_on": ["expiry"], "closed": true, "status": "unchanged", "reasons": []},
+    {"id": "expiry", "kind": "requirement", "text": "Expire in 900 seconds", "paths": ["clock.py"],
+     "commit": "REPLACE_HEAD", "depends_on": [], "closed": false, "status": "unchanged", "reasons": []}
+  ]
+}

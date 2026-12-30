@@ -1,0 +1,88 @@
+name: Quality
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Test ${{ matrix.os }} with Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.12", "3.13", "3.14"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+          python-version: ${{ matrix.python }}
+      - run: uv sync --frozen
+      - run: uv run --frozen pytest -q
+      - run: uv run --frozen python scripts/schemas.py --check
+      - run: uv run --frozen continuity --version
+
+  review:
+    name: Audit, benchmark and reproduce packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+          python-version: "3.12"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - run: uv sync --locked
+      - run: uv run --frozen ruff check .
+      - run: uv run --frozen ruff format --check .
+      - run: uv run --frozen python scripts/check_docs.py
+      - run: uv run --frozen python scripts/demo_exports.py --check
+      - run: uvx bandit==1.9.4 -r src/continuity -ll
+      - run: uvx zizmor==1.34.0 --offline --persona auditor .github/workflows
+      - name: Audit pinned Python tools
+        run: |
+          uv export --frozen --no-hashes --no-emit-project --format requirements-txt > "$RUNNER_TEMP/deps.txt"
+          uvx pip-audit==2.10.1 --disable-pip --no-deps -r "$RUNNER_TEMP/deps.txt"
+      - name: Scan for secrets
+        run: |
+          file=gitleaks_8.30.1_linux_x64.tar.gz
+          curl --proto '=https' --fail --silent --show-error --location "https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/$file" -o "$RUNNER_TEMP/$file"
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/$file" | sha256sum -c -
+          tar -C "$RUNNER_TEMP" -xzf "$RUNNER_TEMP/$file" gitleaks
+          mkdir "$RUNNER_TEMP/clean-source"
+          git archive --format=tar HEAD | tar -C "$RUNNER_TEMP/clean-source" -xf -
+          "$RUNNER_TEMP/gitleaks" dir --redact=100 --no-banner "$RUNNER_TEMP/clean-source"
+      - run: npm --prefix qa ci --ignore-scripts
+      - run: npm --prefix qa audit --audit-level=moderate
+      - run: npm --prefix qa run format
+      - run: qa/node_modules/.bin/playwright install --with-deps chromium --only-shell
+      - run: npm --prefix qa test
+      - run: uv run --frozen python benchmark/run.py --check
+      - run: uv run --frozen python benchmark/run.py --extended --check
+      - run: uv run --frozen python benchmark/long_run.py --check
+      - name: Reproduce and exercise release candidates
+        run: |
+          uv run --frozen python scripts/build.py
+          uv run --frozen python scripts/build.py --out "$RUNNER_TEMP/second"
+          diff -r dist "$RUNNER_TEMP/second"
+          uv run --frozen python scripts/verify_artifacts.py dist

@@ -1,0 +1,1016 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:ikarus:continuity:status:v1",
+  "title": "Continuity status v1",
+  "$defs": {
+    "git": {
+      "type": "object",
+      "properties": {
+        "head": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "branch": {
+          "type": "string"
+        },
+        "stamp": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "restricted_tracked": {
+          "type": "boolean"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "minLength": 2,
+                "maxLength": 2
+              },
+              "fingerprint": {
+                "type": "string"
+              },
+              "index": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "path",
+              "status",
+              "fingerprint",
+              "index"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "head",
+        "branch",
+        "stamp",
+        "restricted_tracked",
+        "files"
+      ],
+      "additionalProperties": false
+    },
+    "settings": {
+      "type": "object",
+      "properties": {
+        "budget": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 1000000
+        },
+        "bytes_per_token": {
+          "type": "number",
+          "minimum": 0.5,
+          "maximum": 16
+        }
+      },
+      "required": [
+        "budget",
+        "bytes_per_token"
+      ],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+        },
+        "exit": {
+          "oneOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "passed",
+            "failed",
+            "error",
+            "timeout"
+          ]
+        },
+        "elapsed_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "output_hash": {
+          "oneOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excerpt": {
+          "type": "string"
+        },
+        "truncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name",
+        "exit",
+        "outcome",
+        "elapsed_ms",
+        "output_hash",
+        "bytes",
+        "excerpt",
+        "truncated"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": "continuity.status/v1"
+    },
+    "project_name": {
+      "type": "string"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "worktree": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{16}$"
+    },
+    "worktree_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "git": {
+      "$ref": "#/$defs/git"
+    },
+    "settings": {
+      "$ref": "#/$defs/settings"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "requirement",
+              "constraint",
+              "convention",
+              "decision",
+              "dependency",
+              "task",
+              "issue"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "authority": {
+            "enum": [
+              "developer",
+              "suggestion",
+              "agent"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+            }
+          },
+          "topic": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "why": {
+            "type": "string"
+          },
+          "rejected": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "supersedes": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "legacy": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "commit": {
+                    "type": "string",
+                    "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+                  },
+                  "review": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "commit",
+                  "review"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quarantined": {
+            "type": "boolean"
+          },
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "superseded",
+              "dismissed"
+            ]
+          },
+          "replaced_by": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status": {
+            "oneOf": [
+              {
+                "enum": [
+                  "pending",
+                  "failed",
+                  "claimed",
+                  "verified"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "evidence": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^run-[1-9][0-9]*$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "progress_note": {
+            "type": "string"
+          },
+          "updated": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "review": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "authority",
+          "paths",
+          "depends_on",
+          "topic",
+          "value",
+          "why",
+          "rejected",
+          "supersedes",
+          "legacy",
+          "quarantined",
+          "seq",
+          "time",
+          "worktree",
+          "state",
+          "replaced_by",
+          "status",
+          "evidence",
+          "progress_note",
+          "updated",
+          "review"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "tasks": {
+      "type": "object",
+      "properties": {
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "claimed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "pending",
+        "claimed",
+        "failed",
+        "verified"
+      ],
+      "additionalProperties": false
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "ids",
+          "paths"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "git": {
+                "$ref": "#/$defs/git"
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                    },
+                    "spec": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "spec"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "worktree": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{16}$"
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^run-[1-9][0-9]*$"
+              },
+              "results": {
+                "const": []
+              },
+              "outcome": {
+                "const": "unfinished"
+              },
+              "current": {
+                "type": "boolean"
+              },
+              "latest": {
+                "type": "boolean"
+              },
+              "stale": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "task",
+              "git",
+              "checks",
+              "seq",
+              "time",
+              "worktree",
+              "id",
+              "results",
+              "outcome",
+              "current",
+              "latest",
+              "stale"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "task": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "git": {
+                "$ref": "#/$defs/git"
+              },
+              "checks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+                    },
+                    "spec": {
+                      "type": "string",
+                      "pattern": "^[a-f0-9]{64}$"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "spec"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "worktree": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{16}$"
+              },
+              "run": {
+                "type": "string",
+                "pattern": "^run-[1-9][0-9]*$"
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/result"
+                }
+              },
+              "after": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "outcome": {
+                "enum": [
+                  "passed",
+                  "failed",
+                  "unstable"
+                ]
+              },
+              "previous": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "pattern": "^run-[1-9][0-9]*$"
+                      },
+                      "outcome": {
+                        "enum": [
+                          "passed",
+                          "failed",
+                          "unstable",
+                          "unfinished"
+                        ]
+                      },
+                      "same_tree": {
+                        "type": "boolean"
+                      },
+                      "same_output": {
+                        "type": "boolean"
+                      },
+                      "same_commands": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "outcome",
+                      "same_tree",
+                      "same_output",
+                      "same_commands"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^run-[1-9][0-9]*$"
+              },
+              "finished": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "current": {
+                "type": "boolean"
+              },
+              "latest": {
+                "type": "boolean"
+              },
+              "stale": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "task",
+              "git",
+              "checks",
+              "seq",
+              "time",
+              "worktree",
+              "run",
+              "results",
+              "after",
+              "outcome",
+              "previous",
+              "id",
+              "finished",
+              "current",
+              "latest",
+              "stale"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "agent": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "head": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stamp": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "ended": {
+            "oneOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_seq": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "seq",
+          "time",
+          "worktree",
+          "id",
+          "agent",
+          "paths",
+          "head",
+          "stamp",
+          "ended",
+          "last_seq"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "task": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "error": {
+            "type": "string"
+          },
+          "attempt": {
+            "type": "string"
+          },
+          "outcome_text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "time",
+          "worktree",
+          "task",
+          "paths",
+          "error",
+          "attempt",
+          "outcome_text"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "session": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "git": {
+            "$ref": "#/$defs/git"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "note": {
+            "type": "string"
+          },
+          "milestones": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "pattern": "^run-[1-9][0-9]*$"
+            }
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "open": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "run": {
+                  "type": "string",
+                  "pattern": "^run-[1-9][0-9]*$"
+                },
+                "outcome": {
+                  "enum": [
+                    "passed",
+                    "failed",
+                    "unstable",
+                    "unfinished"
+                  ]
+                },
+                "current": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "run",
+                "outcome",
+                "current"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "seq",
+          "time",
+          "worktree",
+          "session",
+          "git",
+          "paths",
+          "note",
+          "milestones",
+          "pending",
+          "open",
+          "checks",
+          "reviews"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "type": {
+            "enum": [
+              "init",
+              "migration",
+              "recovery",
+              "memory.add",
+              "memory.review",
+              "memory.relink",
+              "task.update",
+              "session.start",
+              "session.end",
+              "checkpoint",
+              "failure",
+              "settings",
+              "policy.exclude",
+              "check.config",
+              "check.start",
+              "check.finish"
+            ]
+          },
+          "subject": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "seq",
+          "time",
+          "worktree",
+          "type",
+          "subject",
+          "detail"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+      }
+    }
+  },
+  "required": [
+    "schema",
+    "project_name",
+    "revision",
+    "worktree",
+    "worktree_count",
+    "git",
+    "settings",
+    "records",
+    "tasks",
+    "reviews",
+    "runs",
+    "sessions",
+    "failures",
+    "checkpoints",
+    "timeline",
+    "checks"
+  ],
+  "additionalProperties": false
+}

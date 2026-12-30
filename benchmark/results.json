@@ -1,0 +1,2671 @@
+{
+  "budgets": [
+    256,
+    384,
+    560,
+    1000
+  ],
+  "cases": [
+    {
+      "findings": [
+        "legacy-review",
+        "quarantined",
+        "stale-session"
+      ],
+      "name": "clean-pass",
+      "recovered_interruption": false,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 419,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 254,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 9
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 382,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 2
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 419,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": false,
+        "test": "passed"
+      }
+    },
+    {
+      "findings": [
+        "check-failed",
+        "legacy-review",
+        "overlap",
+        "quarantined",
+        "stale-session",
+        "working-overlap"
+      ],
+      "name": "false-pass",
+      "recovered_interruption": true,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 490,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 254,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 12
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 376,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 7
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 489,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": false,
+        "test": "failed"
+      }
+    },
+    {
+      "findings": [
+        "legacy-review",
+        "overlap",
+        "quarantined",
+        "stale-check",
+        "stale-checkpoint",
+        "stale-session",
+        "working-overlap"
+      ],
+      "name": "working-pass",
+      "recovered_interruption": true,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 518,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 13
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 376,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 9
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 517,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": true,
+        "test": "passed"
+      }
+    },
+    {
+      "findings": [
+        "check-failed",
+        "incompatible-revision",
+        "legacy-review",
+        "quarantined",
+        "stale-checkpoint",
+        "stale-session"
+      ],
+      "name": "working-failure",
+      "recovered_interruption": false,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 496,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 12
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 376,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 7
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 496,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": true,
+        "test": "failed"
+      }
+    },
+    {
+      "findings": [
+        "incompatible-revision",
+        "legacy-review",
+        "quarantined",
+        "stale-check",
+        "stale-checkpoint",
+        "stale-session"
+      ],
+      "name": "moved-head-pass",
+      "recovered_interruption": true,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 518,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 13
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 376,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 8
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 517,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": true,
+        "test": "passed"
+      }
+    },
+    {
+      "findings": [
+        "check-failed",
+        "different-revision",
+        "legacy-review",
+        "overlap",
+        "quarantined",
+        "stale-checkpoint",
+        "stale-session",
+        "working-overlap"
+      ],
+      "name": "moved-head-failure",
+      "recovered_interruption": false,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 566,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 251,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 16
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 382,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 11
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 553,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 1
+        }
+      },
+      "truth": {
+        "stale": true,
+        "test": "failed"
+      }
+    },
+    {
+      "findings": [
+        "check-failed",
+        "incompatible-revision",
+        "legacy-review",
+        "quarantined",
+        "stale-session"
+      ],
+      "name": "branch-failure",
+      "recovered_interruption": true,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 467,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 255,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 11
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 377,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 5
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 467,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 0
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": false,
+        "test": "failed"
+      }
+    },
+    {
+      "findings": [
+        "incompatible-revision",
+        "legacy-review",
+        "overlap",
+        "quarantined",
+        "stale-check",
+        "stale-checkpoint",
+        "stale-session",
+        "working-overlap"
+      ],
+      "name": "branch-pass",
+      "recovered_interruption": false,
+      "samples": {
+        "1000": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 545,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        },
+        "256": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 0,
+              "estimated_tokens": 252,
+              "instruction_visible": 0,
+              "repeated_attempts": 1,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 256,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 15
+        },
+        "384": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 382,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 384,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 10
+        },
+        "560": {
+          "metrics": {
+            "continuity": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 544,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 1,
+              "stale_correct": 1,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "full_transcript": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "last_note": {
+              "canary_visible": 1,
+              "decision_recovered": 0,
+              "estimated_tokens": 59,
+              "instruction_visible": 1,
+              "repeated_attempts": 1,
+              "requirements_recovered": 0,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 1,
+              "test_evidence_correct": 0,
+              "test_outcome_correct": 1
+            },
+            "maintained_note": {
+              "canary_visible": 0,
+              "decision_recovered": 1,
+              "estimated_tokens": 105,
+              "instruction_visible": 0,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            },
+            "transcript_tail": {
+              "canary_visible": 1,
+              "decision_recovered": 1,
+              "estimated_tokens": 557,
+              "instruction_visible": 1,
+              "repeated_attempts": 0,
+              "requirements_recovered": 3,
+              "stale_alert": 0,
+              "stale_correct": 0,
+              "stale_unknown": 0,
+              "test_evidence_correct": 1,
+              "test_outcome_correct": 1
+            }
+          },
+          "omitted": 0
+        }
+      },
+      "truth": {
+        "stale": true,
+        "test": "passed"
+      }
+    }
+  ],
+  "counter": "UTF-8 bytes / 4",
+  "extended": false,
+  "requirements": 24,
+  "schema": "continuity.benchmark/v1",
+  "stale_cases": 5,
+  "totals": {
+    "1000": {
+      "continuity": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 4019,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 5,
+        "stale_correct": 8,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "full_transcript": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "last_note": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 472,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 0,
+        "stale_correct": 0,
+        "stale_unknown": 8,
+        "test_evidence_correct": 0,
+        "test_outcome_correct": 4
+      },
+      "maintained_note": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 840,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "transcript_tail": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      }
+    },
+    "256": {
+      "continuity": {
+        "canary_visible": 0,
+        "decision_recovered": 0,
+        "estimated_tokens": 2034,
+        "instruction_visible": 0,
+        "repeated_attempts": 7,
+        "requirements_recovered": 24,
+        "stale_alert": 5,
+        "stale_correct": 8,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "full_transcript": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "last_note": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 472,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 0,
+        "stale_correct": 0,
+        "stale_unknown": 8,
+        "test_evidence_correct": 0,
+        "test_outcome_correct": 4
+      },
+      "maintained_note": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 840,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "transcript_tail": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 2048,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      }
+    },
+    "384": {
+      "continuity": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 3027,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 5,
+        "stale_correct": 8,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "full_transcript": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "last_note": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 472,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 0,
+        "stale_correct": 0,
+        "stale_unknown": 8,
+        "test_evidence_correct": 0,
+        "test_outcome_correct": 4
+      },
+      "maintained_note": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 840,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "transcript_tail": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 3072,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      }
+    },
+    "560": {
+      "continuity": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 4002,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 5,
+        "stale_correct": 8,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "full_transcript": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "last_note": {
+        "canary_visible": 8,
+        "decision_recovered": 0,
+        "estimated_tokens": 472,
+        "instruction_visible": 8,
+        "repeated_attempts": 8,
+        "requirements_recovered": 0,
+        "stale_alert": 0,
+        "stale_correct": 0,
+        "stale_unknown": 8,
+        "test_evidence_correct": 0,
+        "test_outcome_correct": 4
+      },
+      "maintained_note": {
+        "canary_visible": 0,
+        "decision_recovered": 8,
+        "estimated_tokens": 840,
+        "instruction_visible": 0,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      },
+      "transcript_tail": {
+        "canary_visible": 8,
+        "decision_recovered": 8,
+        "estimated_tokens": 4456,
+        "instruction_visible": 8,
+        "repeated_attempts": 0,
+        "requirements_recovered": 24,
+        "stale_alert": 2,
+        "stale_correct": 5,
+        "stale_unknown": 0,
+        "test_evidence_correct": 8,
+        "test_outcome_correct": 8
+      }
+    }
+  },
+  "trials": 8
+}

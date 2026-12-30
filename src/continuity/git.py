@@ -1,0 +1,296 @@
+"""Read Git metadata without invoking hooks, diff helpers or content filters."""
+
+from __future__ import annotations
+
+import hashlib
+import os
+import re
+import shutil
+import stat
+import subprocess
+from pathlib import Path
+
+from .base import Error, Json, canonical, digest
+from .privacy import Policy, scrub, valid_path
+
+OID = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
+MAX_FILES = 4096
+MAX_FILE = 32 << 20
+MAX_TOTAL = 128 << 20
+
+
+def _decode(raw: bytes) -> str:
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError as exc:
+        raise Error("Git returned a non-UTF-8 path. Rename it or exclude it in Git.") from exc
+
+
+def _id(path: Path) -> str:
+    return digest(os.path.normcase(str(path.resolve())))[:16]
+
+
+def _git_path(path: Path) -> str:
+    executable = shutil.which("git")
+    if not executable or not os.path.isabs(executable):
+        raise Error("Install Git and put its absolute bin directory on PATH.")
+    # Check before the very first rev-parse. A checkout-supplied git on PATH
+    # must not be allowed to attest to its own location.
+    root = next((parent for parent in (path, *path.parents) if (parent / ".git").exists()), path)
+    program = Path(executable)
+    if (
+        program.suffix.lower() in {".cmd", ".bat"}
+        or program.is_relative_to(root)
+        or program.resolve().is_relative_to(root)
+    ):
+        raise Error("Use Git from outside the checkout.")
+    return executable
+
+
+class Git:
+    def __init__(self, path: Path | str):
+        self.root = Path(path).expanduser().resolve(strict=True)
+        self.program = _git_path(self.root)
+        self.options = [
+            "--no-pager",
+            "--no-optional-locks",
+            "--no-replace-objects",
+            "-c",
+            "core.fsmonitor=false",
+            "-c",
+            "core.hooksPath=" + os.devnull,
+            "-c",
+            "core.untrackedCache=false",
+            "-c",
+            "status.renames=false",
+            "-c",
+            "submodule.recurse=false",
+            "-c",
+            "diff.ignoreSubmodules=all",
+            "-c",
+            "core.quotePath=false",
+            "-c",
+            "color.ui=false",
+        ]
+        self.root = Path(self.line("rev-parse", "--show-toplevel")).resolve(strict=True)
+        common = Path(self.line("rev-parse", "--path-format=absolute", "--git-common-dir")).resolve(
+            strict=True
+        )
+        info = common.stat()
+        self.project = digest(f"{_id(common)}-{info.st_dev}-{info.st_ino}")[:32]
+        self.worktree = _id(self.root)
+        if Path(self.program).resolve().is_relative_to(self.root):
+            raise Error("Use Git from outside the checkout.")
+
+    def git(
+        self, *args: str, data: bytes = b"", ok=(0,), options=()
+    ) -> subprocess.CompletedProcess:
+        env = {key: val for key, val in os.environ.items() if not key.upper().startswith("GIT_")}
+        env.update(
+            GIT_TERMINAL_PROMPT="0",
+            GIT_NO_LAZY_FETCH="1",
+            GIT_ALLOW_PROTOCOL="",
+            GIT_OPTIONAL_LOCKS="0",
+            LC_ALL="C",
+        )
+        argv = [self.program, *self.options, *options, "-C", str(self.root), *args]
+        try:
+            result = subprocess.run(argv, input=data, capture_output=True, env=env, timeout=30)
+        except subprocess.TimeoutExpired as exc:
+            raise Error("Git timed out. Inspect the checkout and retry.") from exc
+        if result.returncode not in ok:
+            raise Error(
+                f"Git {args[0]} failed. Use a readable, trusted working tree with Git 2.36+."
+            )
+        return result
+
+    def line(self, *args: str, ok=(0,)) -> str:
+        return _decode(self.git(*args, ok=ok).stdout).removesuffix("\n")
+
+    def _disable_filters(self) -> list[str]:
+        raw = self.git(
+            "config",
+            "-z",
+            "--name-only",
+            "--get-regexp",
+            r"^filter\..*\.(clean|process|smudge|required)$",
+            ok=(0, 1),
+        ).stdout
+        overrides = []
+        for key in _decode(raw).split("\0"):
+            if not key:
+                continue
+            if not re.fullmatch(r"filter\.[\w.+-]+\.(?:clean|process|smudge|required)", key):
+                raise Error("Unrecognized Git content filter. Review local configuration.")
+            overrides.extend(["-c", key + ("=false" if key.endswith(".required") else "=")])
+        return overrides
+
+    def ref(self) -> tuple[str | None, str]:
+        head = self.line("rev-parse", "--verify", "--quiet", "HEAD^{commit}", ok=(0, 1))
+        branch = self.line("symbolic-ref", "--quiet", "--short", "HEAD", ok=(0, 1))
+        return head or None, scrub(branch) if branch else "(detached)"
+
+    def ancestry(self, older: str | None, newer: str | None) -> str:
+        if older == newer:
+            return "same"
+        if not older or not newer or not OID.fullmatch(older) or not OID.fullmatch(newer):
+            return "unknown"
+        for start, end, relation in ((older, newer, "behind"), (newer, older, "ahead")):
+            code = self.git("merge-base", "--is-ancestor", start, end, ok=(0, 1, 128)).returncode
+            if code == 0:
+                return relation
+            if code == 128:
+                return "unknown"
+        return "diverged"
+
+    def registered_trees(self) -> dict[str, tuple[Path, str | None]]:
+        raw = self.git("worktree", "list", "--porcelain", "-z").stdout
+        result = {}
+        for entry in _decode(raw).split("\0\0"):
+            items = dict(part.partition(" ")[::2] for part in entry.split("\0") if part)
+            if "worktree" in items and "HEAD" in items and "prunable" not in items:
+                head = items["HEAD"]
+                path = Path(items["worktree"])
+                result[_id(path)] = (path, head if head.strip("0") else None)
+        return result
+
+    def worktrees(self) -> dict[str, str | None]:
+        return {key: row[1] for key, row in self.registered_trees().items()}
+
+    def overlapping(self, owner: Path, policy: Policy, local_paths: set[str]) -> list[str]:
+        """Only inspect linked trees that explicitly opened a session."""
+        other = Git(owner)
+        if other.project != self.project:
+            raise Error("Linked checkout identity changed. Review Git worktrees.")
+        other_policy = Policy(policy.patterns, other.ignored, policy.terms)
+        return other_policy.paths(local_paths.intersection(other._status()))
+
+    def ignored(self, paths: list[str]) -> set[str]:
+        if not paths:
+            return set()
+        # check-ignore rejects --literal-pathspecs. Only validated relative names
+        # without ':' are supplied over its NUL-delimited standard input.
+        if not all(valid_path(p) for p in paths):
+            raise Error("Invalid path in ignore check.")
+        result = self.git(
+            "check-ignore",
+            "--no-index",
+            "-z",
+            "--stdin",
+            data=("\0".join(paths) + "\0").encode(),
+            ok=(0, 1),
+        )
+        return set(_decode(result.stdout).split("\0")) - {""}
+
+    def _status(self) -> dict[str, str]:
+        raw = self.git(
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all",
+            "--no-renames",
+            "--ignore-submodules=all",
+            options=self._disable_filters(),
+        ).stdout
+        entries = _decode(raw).split("\0")
+        if len(entries) - 1 > MAX_FILES:
+            raise Error(
+                f"Over {MAX_FILES} changed files. Ignore generated files or checkpoint a smaller change."
+            )
+        return {row[3:]: row[:2] for row in entries if row}
+
+    def index(self, paths: list[str]) -> dict[str, list[str]]:
+        entries: dict[str, list[str]] = {}
+        for offset in range(0, len(paths), 32):
+            raw = self.git(
+                "ls-files",
+                "--stage",
+                "-z",
+                "--",
+                *paths[offset : offset + 32],
+                options=("--literal-pathspecs",),
+            ).stdout
+            for row in _decode(raw).split("\0"):
+                if row:
+                    value, path = row.split("\t", 1)
+                    entries.setdefault(path, []).append(value)
+        return entries
+
+    def fingerprint(self, path: str, remaining: int) -> tuple[str, int]:
+        file = self.root / path
+        try:
+            if file.resolve(strict=True) != file:
+                raise Error("Linked changed file. Exclude or remove links before verification.")
+            before = file.lstat()
+            if not stat.S_ISREG(before.st_mode) or before.st_nlink != 1:
+                raise Error("A changed file is not a single-link regular file. Exclude it first.")
+            if before.st_size > min(MAX_FILE, remaining):
+                raise Error("Changed files exceed the 32 MiB per-file or 128 MiB total limit.")
+            fd = os.open(
+                file, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+            )
+            with os.fdopen(fd, "rb") as stream:
+                if not os.path.samestat(before, os.fstat(fd)):
+                    raise Error("A file was replaced while reading. Retry.")
+                result = hashlib.file_digest(stream, "sha256").hexdigest()
+            after = file.lstat()
+            if not os.path.samestat(before, after) or (
+                before.st_size,
+                before.st_mtime_ns,
+                before.st_ctime_ns,
+            ) != (after.st_size, after.st_mtime_ns, after.st_ctime_ns):
+                raise Error("A file changed during capture. Retry.")
+            mode = "x" if after.st_mode & stat.S_IXUSR else "-"
+            return mode + result, after.st_size
+        except FileNotFoundError:
+            if file.is_symlink():
+                raise Error("Dangling symlink in changed files. Exclude it first.") from None
+            return "deleted", 0
+
+    def snapshot(self, policy: Policy) -> Json:
+        head, branch = self.ref()
+        changes = self._status()
+        paths = policy.paths(changes)
+        index = self.index(paths)
+        files = []
+        remaining = MAX_TOTAL
+        for path in paths:
+            fingerprint, size = self.fingerprint(path, remaining)
+            remaining -= size
+            files.append(
+                {
+                    "path": path,
+                    "status": changes[path],
+                    "fingerprint": fingerprint,
+                    "index": digest(canonical(index.get(path, []))),
+                }
+            )
+        if self.ref() != (head, branch):
+            raise Error("HEAD moved during capture. Retry.")
+        incomplete = any(changes[name] != "??" for name in changes.keys() - set(paths))
+        scope = {"head": head, "branch": branch, "files": files, "restricted_tracked": incomplete}
+        return {**scope, "stamp": digest(canonical(scope))}
+
+    def changed_since(self, commit: str, paths: list[str], head: str | None) -> bool:
+        if self.ancestry(commit, head) not in {"same", "behind"}:
+            return True
+        if head == commit or not paths:
+            return False
+        return any(
+            self.git(
+                "diff-tree",
+                "--no-commit-id",
+                "--no-ext-diff",
+                "--no-textconv",
+                "--no-renames",
+                "--quiet",
+                "-r",
+                commit,
+                head,
+                "--",
+                *paths[n : n + 32],
+                options=("--literal-pathspecs",),
+                ok=(0, 1),
+            ).returncode
+            for n in range(0, len(paths), 32)
+        )
