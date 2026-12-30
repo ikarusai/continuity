@@ -39,7 +39,19 @@ continuity relink cutoff --depends-on shorter --why "Rechecked the changed limit
 
 Alternatively, `continuity review shorter dismiss --yes` declines a suggestion. A developer can also directly record a new policy with `--developer --supersedes OLD`. Supersession requires the same kind and preserves the original. A changed prerequisite prompts review of dependants. `relink` replaces the complete prerequisite list, rejects cycles and resets verified work to pending. Use `--none` to clear links explicitly. An old claim cannot silently refresh the basis of a decision.
 
-Use the same `--topic` with different normalized `--value` strings to detect disagreements. Without a value the comparison uses the recorded text. A narrow second check compares simple positive and negative statements. Treat these flags as review prompts.
+Use the same `--topic` and optional `--scope` to compare values. For example, `--value "15 min"` agrees with `--value "900 s"`. Incompatible approved values such as `--value "< 900 s"` and `--value ">= 900 s"` put the rules and their dependants under review. Provide negative bounds with `--value=-1`. A scope is an exact namespace such as `prod`. Omitted scopes only compare with one another. Suggestions, unknown units and opposite wording prompt review without blocking verification by themselves. See [comparison rules](reasoning.md#logical-reasoning).
+
+### Track a fact about the implementation
+
+```sh
+continuity record clock-source dependency "Clock reads UTC seconds" --path expiry.py --developer
+continuity record docs task "Document the clock" --depends-on clock-source
+continuity status --json
+```
+
+New dependencies with paths track the checkout automatically. Use `--no-observe` for a policy intended to survive code changes. Use `--observe` with paths on other policy kinds to track implementation details. Optional `--evidence run-N` also requires a current pass. A tracked folder includes visible changes underneath it.
+
+If the observation still holds after an edit, review the file and run `continuity reanchor clock-source --why "Checked the new clock implementation" --yes`. Add `--path` to replace the watched list, or `--evidence` to supply fresh proof for a check-backed observation. Then review the dependent task with `continuity relink docs --depends-on clock-source --why "Confirmed UTC behavior" --yes`. If the fact has changed, record a replacement using `--supersedes` and relink to the new ID.
 
 Tasks and issues can depend on other tasks or issues. Finish the prerequisite, inspect its evidence and explicitly review the dependent task with `relink` before closing it. A changed or missing check executable can invalidate completion.
 
@@ -65,7 +77,19 @@ continuity checkpoint --session editor-1 --pending "Use a strict upper bound"
 continuity session end editor-1
 ```
 
-After making the edit, run `continuity verify unit --task cutoff --yes` again. Then use `continuity task cutoff verified --evidence run-N`, replacing `run-N` with the new ID. A passing result must follow the task's latest update. Failed, unfinished, wrong-task, stale and unstable runs cannot close the task. Other outstanding failures recorded for the same task must be resolved. A human decides whether the check covers the requirement.
+After making the edit, run `continuity verify unit --task cutoff --yes` again. Then use `continuity task cutoff verified --evidence run-N`, replacing `run-N` with the new ID. A passing result must follow the task's latest update. Failed, unfinished, wrong-task, stale and unstable runs cannot close the task. Other failed checks on this task need passing reruns. A human decides whether the check covers the requirement.
+
+### Carry forward a failure or action
+
+Link a failure to the observed unsuccessful run with `failure ... --run run-N`. Its task is inferred. Use `checkpoint --task cutoff --pending "Review the docs"` to scope a follow-up. Each pending line gets a stable ID even on older checkpoints. `status` lists open work and `status --json` includes its history. The following examples use illustrative IDs from a local run.
+
+```sh
+continuity resolve failure-21 --cause "Inclusive expiry test" --why "Use a strict upper bound" --evidence run-28 --yes
+continuity resolve action-23-1 --why "Reviewed the updated example" --yes
+continuity reopen action-23-1 --why "Add a leap-day example" --yes
+```
+
+A manual resolution records a developer judgment. A check-backed resolution requires newer, current evidence in the same checkout and task covering each failed command. A later matching failure reopens the item. A passing rerun alone leaves the report open. Resolving a report never verifies a task. Use `--at N` to guard these writes.
 
 `continuity checkpoint --milestone cutoff` accepts currently verified tasks. Omit `--milestone` to include all current verified tasks. Free-form notes and pending items are labeled as reported context. Checkpoints do not stage, commit, revert or modify tracked project files.
 

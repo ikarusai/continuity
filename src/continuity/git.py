@@ -248,7 +248,7 @@ class Git:
                 raise Error("Dangling symlink in changed files. Exclude it first.") from None
             return "deleted", 0
 
-    def snapshot(self, policy: Policy) -> Json:
+    def snapshot(self, policy: Policy, *, restricted_parents: set[str] | None = None) -> Json:
         head, branch = self.ref()
         changes = self._status()
         paths = policy.paths(changes)
@@ -268,7 +268,18 @@ class Git:
             )
         if self.ref() != (head, branch):
             raise Error("HEAD moved during capture. Retry.")
-        incomplete = any(changes[name] != "??" for name in changes.keys() - set(paths))
+        incomplete = False
+        for name in changes.keys() - set(paths):
+            if changes[name] == "??":
+                continue
+            incomplete = True
+            if restricted_parents is None:
+                break
+            # Invalidate observations of containing directories without adding
+            # any restricted names to the snapshot or its persistent digest.
+            while parent := name.rpartition("/")[0]:
+                restricted_parents.add(parent)
+                name = parent
         scope = {"head": head, "branch": branch, "files": files, "restricted_tracked": incomplete}
         return {**scope, "stamp": digest(canonical(scope))}
 

@@ -17,7 +17,8 @@ flowchart TD
     Git --> Join
     Join --> Policy[Apply current privacy rules]
     Policy --> Status[Status and doctor]
-    Policy --> Rank[Rank for a task]
+    Policy --> Match[Identify task and prerequisite chain]
+    Match --> Rank[Prioritize rules, evidence and open work]
     Rank --> Fit[Fit complete serialized output]
     Fit --> Bundle[Text or JSON]
     Policy --> Dashboard[Standalone HTML]
@@ -32,6 +33,9 @@ flowchart TD
 | [Store](../src/continuity/store.py) | Create private state, serialize changes, verify event continuity and perform maintenance. |
 | [Git](../src/continuity/git.py) | Discover linked checkouts, collect status and staged identities, hash changed files and check ancestry. |
 | [State](../src/continuity/state.py) | Replay immutable events, compute effective completion, dependencies and conflicts. No I/O. |
+| [Constraints](../src/continuity/constraints.py) | Compare typed values and find disjoint ranges within one topic and scope. |
+| [Experience](../src/continuity/experience.py) | Recover actions from checkpoints, relate failures to checks and project reviewed resolutions. |
+| [Associations](../src/continuity/associations.py) | Match a query to tasks through the filtered prerequisite graph. |
 | [View](../src/continuity/view.py) and [privacy](../src/continuity/privacy.py) | Combine the replay with live observations and reapply current exclusions before presentation. |
 | [Checks](../src/continuity/checks.py) | Bind a registered argument vector to its executable and measure a developer-approved run. |
 | [Compiler](../src/continuity/compiler.py) and [adapters](../src/continuity/adapters.py) | Rank structured items, select whole items that fit, count the final payload and format for a recipient. |
@@ -48,7 +52,7 @@ For a snapshot the Git adapter reads HEAD and the symbolic branch, obtains [mach
 
 The snapshot stamp covers the revision, branch, restricted tracked change flag and ordered file list. Each file includes porcelain XY status, a digest of its staged mode, object IDs and stages, plus its current content digest and executable bit or a deletion marker. This catches two edits with identical short status. A clean tracked file needs no additional content read by Continuity. Git may do its own stat and content checks.
 
-For imported briefs, the view groups eligible file and directory anchors by commit. A single old revision gets one ancestry check. For several revisions, a [bounded walk](https://git-scm.com/docs/git-rev-list) of up to 2,048 commits from the captured HEAD establishes reachability for recent ancestors. Older commits and missing history still get individual checks. [Git diff-tree](https://git-scm.com/docs/git-diff-tree) compares up to 32 commit and path pairs per batch. Each changed name counts only against the paths requested for its own revision. The individual comparison remains the fallback for incomplete batch output. Dirty, changed, unavailable or newly restricted anchors require review. See the [history benchmarks](../benchmark/README.md#runtime-comparison).
+For native observations and imported briefs, the view groups eligible file and directory anchors by commit. A native observation also records an aggregate digest of visible dirty paths, working content and staged identities within its scope. The comparison accounts for edits beneath watched directories. Restricted tracked edits invalidate the containing directory without exporting private children. A single old revision gets one ancestry check. For several revisions, a [bounded walk](https://git-scm.com/docs/git-rev-list) of up to 2,048 commits from the captured HEAD establishes reachability for recent ancestors. Older commits and missing history still get individual checks. [Git diff-tree](https://git-scm.com/docs/git-diff-tree) compares up to 32 commit and path pairs per batch. Each changed name counts only against the paths requested for its own revision. The individual comparison remains the fallback for incomplete batch output. A changed snapshot, unavailable history or newly restricted anchor requires review. See the [history benchmarks](../benchmark/README.md#runtime-comparison).
 
 The adapter uses [Git ignore rules](https://git-scm.com/docs/git-check-ignore), including `--no-index` for tracked paths, plus the built-in and project policies. It skips submodule internals and relies on the local Git index, including sparse or assume-unchanged settings. It cannot attest to files outside that scope, ignored build inputs, external dependencies, the test environment or transient edits reverted before recapture.
 
@@ -59,7 +63,7 @@ A snapshot fails closed on a visible changed link, unsupported byte encoding, mo
 ## Authority and conflict resolution
 
 - A requirement, decision, constraint, dependency or convention is a suggestion until an explicit developer action. Tasks and issues can be entered by an agent. All imported records start as suggestions.
-- An accepted replacement names an active record of the same kind. The previous choice and its rejected alternatives remain in history. Shared topic values and narrow opposite-wording checks produce review findings. The comparison normalizes each value once and skips runs of matching values. Explicit disagreements take precedence over wording warnings for the same pair. These checks cannot resolve semantic ambiguity.
+- An accepted replacement names an active record of the same kind. The previous choice and its rejected alternatives remain in history. Approved disjoint bounds or distinct categorical choices within the same topic and scope block affected verification. Each numeric value uses exact rational units. Sorted endpoints skip compatible pairs in groups of one dimension. Wording, unsupported units and unapproved conflicts remain advisory. See [logical reasoning](reasoning.md#logical-reasoning).
 - Changes to a prerequisite propagate a review requirement through the dependency graph. Revisit prerequisites in order. Use `relink` after checking the current assumptions. This preserves the previous edges and reason in history.
 - Work depending on an unfinished task or issue is blocked. A new memory event, reported failure or change in the latest test evidence can make a checkpoint stale even when Git has not moved.
 - Sessions declare file scope. Continuity indexes open sessions by path and compares local changes with the actual dirty paths of linked worktrees that have an open session. Ancestry distinguishes a different revision from unknown or divergent histories. Sessions with the same pair of commits share one ancestry lookup within a single assessment. The next read checks again. Unregistered editors may still race with you.
@@ -88,11 +92,13 @@ Registration records an executable digest and filesystem identity. Status uses m
 
 To mark work verified, the linked run must cover that task after its latest update, in this worktree, under current registrations and on the same observable snapshot. A more recent failed or unfinished check can invalidate earlier evidence. A separate passing smoke check cannot hide a still-failing check for the task. Review flags on prerequisites can also prevent completion. If evidence becomes stale, the current view downgrades completion to claimed and preserves the historical event. A developer decides whether the selected checks adequately cover the task.
 
+A check name has both a latest run in this checkout and a latest run per task. The compiler preserves these results and separately includes older cited passes. A later task reusing a test name cannot hide another task's proof. Resolution evidence requires the same checkout and task, a newer current pass and matching failed check names and command specifications when available. A manual resolution, a new checkpoint or a passing rerun alone cannot verify the task.
+
 ## Retrieval and size
 
-The compiler starts with active, non-quarantined records, checks, conflicts, file references, open sessions, reported failures and the latest local checkpoint. It builds a task focus from an exact ID or word overlap, follows active prerequisites and considers shared paths. Developer requirements and relevant observed checks outrank suggestions. A check's optional diagnostic is separate so a long log cannot displace its exit code.
+The compiler builds a fresh index from the privacy-filtered view. Exact IDs and titles lead. Otherwise it scores query terms across titles, paths, approved prerequisites and their transitive links. Check names, failures and open actions provide secondary clues. Close matches produce a warning and candidate IDs. The highest-ranked task supplies the main chain of evidence. Reports and blocked suggestions cannot create a dependency or change authority. No embeddings, network calls or additional stored index are required.
 
-The default retrieval adapter scores lexical overlap in IDs, paths and text. A stable sort and ordered data give the same bundle for the same inputs and adapter. Review codes, checkout identity, focus, safety notice, target guidance, checkpoint freshness, budget and omission count are mandatory. The compiler attempts whole items in order and skips any item that cannot fit. Large omitted records may be important. Use `status --json` to inspect them before editing.
+The packer prioritizes relevant checks and governing rules, then failed approaches, progress, outstanding actions and optional details. It considers every unresolved local action separately from the latest checkpoint note. Focused text shares identical consecutive authority and path headers. An oversized open report can contribute a separately labeled verbatim attempt. Its full report still counts as omitted. Mandatory content includes review codes, checkout identity, focus, safety notice, target guidance, checkpoint freshness, budget and omission count. An incomplete chain of prerequisites or evidence raises `incomplete-context`. Inspect `status --json` for the rest.
 
 The default meter is `ceil(UTF-8 bytes / 4)`. The byte ratio is configurable. Built-in additive rendering accounts for separators, escaping, omission-count digits and the final newline. The final string is counted again. Custom tokenizers and text renderers get a full recount on each candidate. Neither path measures a hosted model's hidden messages, context reserve or billed tokens.
 

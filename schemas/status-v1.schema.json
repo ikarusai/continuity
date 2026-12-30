@@ -341,6 +341,54 @@
             "items": {
               "type": "string"
             }
+          },
+          "scope": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "anchor": {
+            "type": "object",
+            "properties": {
+              "commit": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "overlay": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "evidence": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^run-[1-9][0-9]*$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "commit",
+              "overlay",
+              "evidence"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -507,6 +555,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "task_latest": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -656,6 +707,9 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "task_latest": {
+                "type": "boolean"
               }
             },
             "required": [
@@ -799,6 +853,87 @@
           },
           "outcome_text": {
             "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved",
+              "reopened",
+              "needs-review"
+            ]
+          },
+          "resolution": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "seq": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "cause": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^run-[1-9][0-9]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "seq",
+                  "cause",
+                  "why",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "failed_run": {
+            "type": "string",
+            "pattern": "^run-[1-9][0-9]*$"
+          },
+          "regression": {
+            "type": "string",
+            "pattern": "^run-[1-9][0-9]*$"
+          },
+          "retested_by": {
+            "type": "string",
+            "pattern": "^run-[1-9][0-9]*$"
+          },
+          "reopening": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "seq",
+              "why"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -912,6 +1047,10 @@
             "items": {
               "type": "string"
             }
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
           }
         },
         "required": [
@@ -965,7 +1104,10 @@
               "policy.exclude",
               "check.config",
               "check.start",
-              "check.finish"
+              "check.finish",
+              "memory.anchor",
+              "experience.resolve",
+              "experience.reopen"
             ]
           },
           "subject": {
@@ -991,6 +1133,135 @@
       "items": {
         "type": "string",
         "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "seq": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "time": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worktree": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "resolved",
+              "reopened",
+              "needs-review"
+            ]
+          },
+          "resolution": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "seq": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "cause": {
+                    "type": "string"
+                  },
+                  "why": {
+                    "type": "string"
+                  },
+                  "evidence": {
+                    "oneOf": [
+                      {
+                        "type": "string",
+                        "pattern": "^run-[1-9][0-9]*$"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "seq",
+                  "cause",
+                  "why",
+                  "evidence"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "task": {
+            "oneOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9._-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "regression": {
+            "type": "string",
+            "pattern": "^run-[1-9][0-9]*$"
+          },
+          "retested_by": {
+            "type": "string",
+            "pattern": "^run-[1-9][0-9]*$"
+          },
+          "reopening": {
+            "type": "object",
+            "properties": {
+              "seq": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "seq",
+              "why"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "seq",
+          "time",
+          "worktree",
+          "id",
+          "status",
+          "resolution",
+          "text",
+          "paths",
+          "task"
+        ],
+        "additionalProperties": false
       }
     }
   },

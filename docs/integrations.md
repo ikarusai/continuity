@@ -50,6 +50,8 @@ continuity handoff --to generic --task cutoff --budget 900
 
 Validate JSON against [handoff v1](../schemas/handoff-v1.schema.json). Pass it to your own trusted host as user-provided data, with separate higher-priority instructions controlling tools and permissions. The `local` target works without a model server. Check the host's network policy separately. Allow space for the host's system instructions, selected code, tool results and reply.
 
+Check the optional `focus` array before assuming which task a symptom refers to. When `ambiguous-task` is present, confirm an ID and request that task directly. `incomplete-context` means some supporting records or checks were omitted. Inspect `missing` and request more context. A reported `attempt` preserves the failed approach alone. Its ID identifies a failure in status. A full `failure` uses `event_id` for that link and carries its status, optional failed run and resolution. Distinguish historical and stale checks from current evidence. See [contracts](state.md#contracts).
+
 A Git-aware editor, including a worktree manager, can request `continuity --repo PATH status --json` for each selected working tree and consume [status v1](../schemas/status-v1.schema.json). Preserve the returned revision for writes that support `--at`. Never auto-resolve a conflict, execute an item, or equate a status of claimed with completion. This repository contains no editor-specific binary.
 
 ## Continuity 0.1.1
@@ -100,7 +102,7 @@ print(bundle.text, end="")
 print(bundle.tokens, bundle.document["meter"]["kind"])
 ```
 
-The engine adds a bounded relevance score to its priority for evidence, authority and task dependencies. A custom retrieval object's `score(task, item)` must return a finite number. The contribution is clamped to a score of zero through four. A model adapter provides `name`, `guidance` and `render(document) -> str`. JSON output always uses the common wire format. Keep the safety notice and escape untrusted data in custom text renderers.
+The engine combines a bounded relevance score with evidence, authority and task dependencies. A positive custom score on an approved prerequisite can help identify the dependent task. Exact IDs and titles take priority. A custom retrieval object's `score(task, item)` must return a finite number. The contribution is clamped to a score of zero through four. A model adapter provides `name`, `guidance` and `render(document) -> str`. JSON output always uses the common wire format. Keep the safety notice and escape untrusted data in custom text renderers.
 
 To use an already installed, trusted local tokenizer, provide an object that implements the counter protocol. Supply the actual encoder and version to this example.
 

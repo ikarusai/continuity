@@ -1,0 +1,50 @@
+{
+  "dedup": [
+    "Remove duplicate jobs without changing their order",
+    "Only the first copy of a queued item should survive, in its original position."
+  ],
+  "pager": [
+    "Enforce the page size limit",
+    "Requesting two dispatch entries returns a third. A zero count should give an empty list."
+  ],
+  "sorting": [
+    "Preserve arrival order for equal priorities",
+    "Break scheduling ties using FIFO and leave the input list untouched."
+  ],
+  "lease": [
+    "Check when a worker lease expires",
+    "Workers can finish at the exact deadline when they should already be locked out."
+  ],
+  "delay": [
+    "Limit exponential retry backoff",
+    "The wait between attempts keeps growing beyond 64 seconds."
+  ],
+  "retry": [
+    "Enforce the retry attempt limit",
+    "Setting the max number of tries to zero still lets one through."
+  ],
+  "budget": [
+    "Keep the queue credit balance nonnegative",
+    "Charging an expensive job can overdraw the remaining credits."
+  ],
+  "cancellation": [
+    "Prevent cancellation after archiving a job",
+    "A user can still cancel an archived dispatch."
+  ],
+  "capacity": [
+    "Count free worker slots after downsizing",
+    "Shrinking the pool below the active headcount shows a negative number of available slots."
+  ],
+  "routing": [
+    "Make routing labels insensitive to whitespace and case",
+    "Unicode case variants and trailing spaces are creating separate queues."
+  ],
+  "progress": [
+    "Round job progress down to whole percentages",
+    "Two out of three completed items shows 67 percent. It should show 66."
+  ],
+  "quiet": [
+    "Respect quiet hours over midnight",
+    "Dispatch is still running during the overnight blackout. Resume at the exact end hour."
+  ]
+}

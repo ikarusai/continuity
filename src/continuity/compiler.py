@@ -15,10 +15,11 @@ from .adapters import (
     Portable,
     Retrieval,
     render_item,
-    terms,
 )
+from .associations import Focus, resolve
 from .base import Error, Json, canonical
 from .privacy import Policy
+from .state import KINDS
 
 SCHEMA = "continuity.handoff/v1"
 
@@ -31,7 +32,7 @@ class Bundle:
 
 
 def candidates(view: Json):
-    def item(priority, kind, key, text, *, paths=(), status="", authority="observation"):
+    def item(priority, kind, key, text, *, paths=(), status="", authority="observation", **fields):
         return priority, {
             "kind": kind,
             "id": key,
@@ -39,6 +40,7 @@ def candidates(view: Json):
             "paths": list(paths),
             "status": status,
             "authority": authority,
+            **fields,
         }
 
     for review in view["reviews"]:
@@ -51,7 +53,14 @@ def candidates(view: Json):
             in {"overlap", "working-overlap", "contradiction", "incompatible-revision"}
             else 42
         )
-        yield item(priority, "review", review["code"], detail.strip(), paths=review["paths"])
+        yield item(
+            priority,
+            "review",
+            review["code"],
+            detail.strip(),
+            paths=review["paths"],
+            refs=review["ids"],
+        )
     for row in reversed(view["records"]):
         if row["state"] != "active" or row["quarantined"]:
             continue
@@ -69,8 +78,24 @@ def candidates(view: Json):
         if row["status"] == "verified":
             score = 37
         text = row["text"]
+        fields = {}
+        if anchor := row.get("anchor"):
+            fields["anchor"] = anchor
+            text += " · Observed at " + (anchor["commit"] or "unborn")[:12]
+            if anchor["overlay"]:
+                text += " with local changes"
+        if row["topic"]:
+            fields.update(topic=row["topic"], value=row["value"])
+            if row.get("scope"):
+                fields["scope"] = row["scope"]
+            scope = "/" + row["scope"] if row.get("scope") else ""
+            text += f" · {row['topic']}{scope} {row['value']}".rstrip()
+        if row["evidence"]:
+            fields["evidence"] = row["evidence"]
+        if row["depends_on"]:
+            fields["depends_on"] = row["depends_on"]
         for field, label in (
-            ("why", "Reason"),
+            ("why", "Why"),
             ("progress_note", "Update"),
             ("supersedes", "Replaces"),
             ("evidence", "Evidence"),
@@ -91,25 +116,39 @@ def candidates(view: Json):
             paths=row["paths"],
             status=row["status"] or "",
             authority=row["authority"],
+            **fields,
         )
+    cited = {
+        row["evidence"] for row in view["records"] if row["state"] == "active" and row["evidence"]
+    }
+    for episode in (*view["failures"], *view.get("actions", [])):
+        resolution = episode["resolution"]
+        if resolution and resolution["evidence"]:
+            cited.add(resolution["evidence"])
     for run in view["runs"]:
-        if not run["latest"] and run["outcome"] == "passed":
+        referenced = run["id"] in cited
+        # A shared check name may be used for several tasks in the same tree.
+        latest = run["latest"] or run.get("task_latest", False)
+        if not latest and not referenced and run["outcome"] == "passed":
             continue
         body = run["task"] or "unscoped"
-        for result in run["results"]:
-            body += f" · {result['name']} {result['outcome']} (exit {result['exit']})"
+        if run["results"]:
+            body += " · " + ", ".join(
+                f"{r['name']} {r['outcome']} (exit {r['exit']})" for r in run["results"]
+            )
         if run["stale"]:
             body += " · " + ", ".join(run["stale"])
-        label = run["outcome"] if run["latest"] else "historical " + run["outcome"]
+        relevant = latest or (referenced and run["current"])
+        label = run["outcome"] if relevant else "historical " + run["outcome"]
         if run["stale"]:
             label = "stale " + label
-        yield item(95 if run["latest"] else 20, "check", run["id"], body, status=label)
+        yield item(95 if relevant else 20, "check", run["id"], body, status=label)
         # An optional log excerpt must never price the exit status out of a
         # small handoff. It remains untrusted, even for a reviewed executable.
         for result in run["results"]:
             if result["excerpt"] and result["outcome"] != "passed":
                 yield item(
-                    60 if run["latest"] else 10,
+                    60 if latest else 10,
                     "diagnostic",
                     run["id"],
                     result["name"] + " · " + result["excerpt"],
@@ -122,13 +161,62 @@ def candidates(view: Json):
         )
     for row in reversed(view["failures"]):
         text = " · ".join((row["error"], "Tried " + row["attempt"], row["outcome_text"]))
+        fields = {"event_id": row["id"]}
+        if failed := row.get("failed_run"):
+            text += " · Failed " + failed
+            fields["failed_run"] = failed
+        if resolution := row["resolution"]:
+            if resolution["cause"]:
+                text += " · Cause " + resolution["cause"]
+            text += " · Fix " + resolution["why"]
+            fields["resolution"] = resolution
+            if resolution["evidence"]:
+                fields["evidence"] = resolution["evidence"]
+                text += " · Evidence " + resolution["evidence"]
+            else:
+                text += " · Developer review"
+        if row["status"] == "reopened":
+            if regression := row.get("regression"):
+                text += " · Failed again " + regression
+                fields["regression"] = regression
+            elif row.get("reopening"):
+                text += " · Reopened " + row["reopening"]["why"]
+        if retest := row.get("retested_by"):
+            text += " · Retested by " + retest + ", resolution unconfirmed"
+            fields["retested_by"] = retest
         yield item(
-            82,
+            82 if row["status"] != "resolved" else 52,
             "failure",
-            row["task"] or f"event-{row['seq']}",
+            row["task"] or row["id"],
             text,
             paths=row["paths"],
             authority="reported",
+            status=row["status"],
+            **fields,
+        )
+    for row in reversed(view.get("actions", [])):
+        if row["worktree"] != view["worktree"] or row["status"] == "resolved":
+            continue
+        text = (row["task"] + " · " if row["task"] else "") + row["text"]
+        fields = {}
+        if row["resolution"] and (proof := row["resolution"]["evidence"]):
+            text += " · Prior evidence " + proof
+            fields["evidence"] = proof
+        if regression := row.get("regression"):
+            text += " · Failed again " + regression
+            fields["regression"] = regression
+        if row.get("reopening") and row["status"] == "reopened":
+            text += " · Reopened " + row["reopening"]["why"]
+        yield item(
+            70,
+            "action",
+            row["id"],
+            text,
+            paths=row["paths"],
+            status=row["status"],
+            authority="reported",
+            task=row["task"],
+            **fields,
         )
     for row in view["sessions"]:
         if not row["ended"]:
@@ -136,8 +224,7 @@ def candidates(view: Json):
     for checkpoint in reversed(view["checkpoints"]):
         if checkpoint["worktree"] != view["worktree"]:
             continue
-        details = [checkpoint["note"], *checkpoint["pending"]]
-        if any(details):
+        if checkpoint["note"]:
             status = (
                 "stale"
                 if any(r["code"] == "stale-checkpoint" for r in view["reviews"])
@@ -147,12 +234,82 @@ def candidates(view: Json):
                 64,
                 "checkpoint",
                 f"event-{checkpoint['seq']}",
-                " · ".join(filter(None, details)),
+                checkpoint["note"],
                 status=status,
                 authority="reported",
                 paths=checkpoint["paths"],
             )
         break
+
+
+def _ranked(view: Json, task: str, retrieval: Retrieval | None) -> tuple[Focus, list[Json]]:
+    scorer = retrieval or Lexical()
+    candidates_with_scores = []
+    signals: dict[str, float] = {}
+    for priority, item in candidates(view):
+        score = scorer.score(task, item)
+        if not math.isfinite(score):
+            raise Error("Retrieval score must be finite.")
+        score = min(4, max(0, score))
+        if retrieval and score and item["kind"] in KINDS:
+            signals[item["id"]] = score
+        candidates_with_scores.append((priority, item, score))
+
+    focus = resolve(view, task, signals)
+    failing = {
+        r["id"]
+        for r in view["runs"]
+        if r.get("task_latest", r["latest"]) and r["outcome"] != "passed"
+    }
+    linked = any(r["id"] in focus.related and r["depends_on"] for r in view["records"])
+    governing = {
+        "requirement": 370,
+        "constraint": 365,
+        "decision": 340,
+        "dependency": 330,
+        "convention": 320,
+    }
+    ranked = []
+    attempts = set()
+    for priority, item, score in candidates_with_scores:
+        kind, key = item["kind"], item["id"]
+        if kind == "review" and focus.related.intersection(item.pop("refs")):
+            priority = 425 if key == "contradiction" else 305
+        elif kind == "check" and key in focus.proofs:
+            priority = 540 if key in failing else 510
+        elif kind in governing and key in focus.related:
+            priority = governing[kind]
+        elif (
+            not linked
+            and focus.targets
+            and item["authority"] == "developer"
+            and kind in {"requirement", "constraint", "decision"}
+            and (not item["paths"] or focus.paths.intersection(item["paths"]))
+        ):
+            # With no dependency links, reserve space for rules applying to the
+            # same files and project-wide rules before any reported progress.
+            priority = governing[kind] - 40
+        elif kind in {"task", "issue"} and key in focus.targets[1:]:
+            priority = 175
+        elif kind == "action" and item["task"] in focus.related:
+            priority = 225
+        elif kind == "action" and not item["task"] and focus.paths.intersection(item["paths"]):
+            priority = 190
+        elif kind in {"task", "issue", "failure"} and key in focus.related:
+            if kind == "failure":
+                priority = 210 if key in attempts else 280
+                attempts.add(key)
+            else:
+                priority = 245
+        elif kind == "check" and focus.targets and key not in focus.proofs:
+            priority = min(priority, 55)
+        if focus.paths.intersection(item["paths"]):
+            priority += 7
+        # Keep each evidence group above unrelated lexical hits, even on shared paths.
+        bonus = min(12, score * 18) if priority >= 200 else score * 18
+        ranked.append((priority + bonus, item))
+    ranked.sort(key=lambda pair: -pair[0])
+    return focus, [pair[1] for pair in ranked]
 
 
 def compile_bundle(
@@ -175,57 +332,10 @@ def compile_bundle(
         budget = view["settings"]["budget"]
     if type(budget) is not int or not 64 <= budget <= 1_000_000:
         raise Error("Budget must be between 64 and 1,000,000.")
-    retrieval = retrieval or Lexical()
     counter = counter or ByteEstimate(view["settings"]["bytes_per_token"])
     if counter.kind not in ("estimate", "tokenizer"):
         raise Error("A counter must distinguish estimate from tokenizer data.")
-    ranked = []
-    related_ids: set[str] = set()
-    focus: set[str] = set()
-    related_files: set[str] = set()
-    query = terms(task)
-    active = {
-        row["id"]: row
-        for row in view["records"]
-        if row["state"] == "active" and row["authority"] != "suggestion" and not row["quarantined"]
-    }
-    if task.casefold() in active:
-        focus.add(task.casefold())
-    elif query:
-        focus.update(
-            key
-            for key, row in active.items()
-            if row["status"] and len(query & terms(row["text"])) * 2 >= len(query)
-        )
-    todo = list(focus)
-    while todo:
-        key = todo.pop()
-        if key in related_ids or key not in active:
-            continue
-        related_ids.add(key)
-        related_files.update(active[key]["paths"])
-        todo.extend(active[key]["depends_on"])
-    relevant_checks = {
-        run["id"] for run in view["runs"] if run["latest"] and run["task"] in related_ids
-    }
-    for priority, item in candidates(view):
-        score = retrieval.score(task, item)
-        if not math.isfinite(score):
-            raise Error("Retrieval score must be finite.")
-        if item["kind"] == "check" and item["id"] in relevant_checks:
-            # A scoped observation takes precedence over a similarly worded
-            # claim, even when the task ID is an exact lexical match.
-            priority += 110
-        elif item["id"] in related_ids:
-            priority += 16
-            if item["kind"] in {"requirement", "constraint"}:
-                priority += 56
-            if item["kind"] == "decision":
-                priority += 16
-        if related_files.intersection(item["paths"]):
-            priority += 7
-        ranked.append((priority + 18 * min(4, max(0, score)), item))
-    ranked.sort(key=lambda pair: -pair[0])
+    focus, ranked = _ranked(view, task, retrieval)
     previous = next(
         (c for c in reversed(view["checkpoints"]) if c["worktree"] == view["worktree"]), None
     )
@@ -249,6 +359,13 @@ def compile_bundle(
         "items": [],
     }
 
+    if focus.targets:
+        document["focus"] = list(focus.targets)
+    if focus.uncertain:
+        document["warnings"].append("ambiguous-task")
+    if focus.unmatched:
+        document["warnings"].append("no-task-match")
+
     def serialize() -> tuple[str, int]:
         payload = canonical(document) + "\n" if as_json else target.render(document)
         size = counter.count(payload)
@@ -259,33 +376,98 @@ def compile_bundle(
     output, used = serialize()
     if used > budget:
         raise Error(f"Header alone needs {used} tokens by this counter. Increase the budget.")
-    if type(counter) is ByteEstimate and (as_json or type(target) is Portable):
-        # Our default counter is additive in bytes. Only the omission count
-        # changes width in the header. Custom adapters get full serialization.
-        size = len(output.encode())
-        for _, item in ranked:
-            previous_count = document["omitted"]
-            before = len(str(previous_count))
-            delta = len(str(previous_count - 1)) - before
-            if as_json:
-                delta += len(canonical(item).encode()) + int(bool(document["items"]))
-            else:
-                delta += len(render_item(item).encode())
-            if math.ceil((size + delta) / counter.bytes_per_token) <= budget:
-                document["items"].append(item)
-                document["omitted"] -= 1
+    # If the full report cannot fit, keep the failed approach intact and label it
+    # separately. The omitted count still includes the source report.
+    attempts = {
+        f["id"]: f
+        for f in view["failures"]
+        if f["task"] in focus.related and f["status"] in {"open", "reopened"}
+    }
+
+    def variants(item: Json):
+        yield item
+        if item["kind"] == "failure" and item["event_id"] in attempts:
+            source = attempts[item["event_id"]]
+            yield {
+                "kind": "attempt",
+                "id": source["id"],
+                "task": source["task"],
+                "text": source["attempt"],
+                "authority": "reported",
+                "status": "failed",
+                "paths": [],
+            }
+
+    # Default rendering is byte-additive given the preceding *selected* item.
+    # Custom adapters and tokenizers get full serialization on every attempt.
+    fast = type(counter) is ByteEstimate and (as_json or type(target) is Portable)
+    size = len(output.encode())
+    selected = document["items"]
+    for source in ranked:
+        for item in variants(source):
+            old = document["omitted"]
+            new = old - int(item is source)
+            if fast:
+                delta = len(str(new)) - len(str(old))
+                if as_json:
+                    delta += len(canonical(item).encode()) + int(bool(selected))
+                else:
+                    last = selected[-1] if selected else None
+                    delta += len(
+                        render_item(item, grouped=bool(focus.targets), previous=last).encode()
+                    )
+                if math.ceil((size + delta) / counter.bytes_per_token) > budget:
+                    continue
                 size += delta
-        output, used = serialize()
-        if used > budget:
-            raise Error("Output exceeded budget. Retry with a higher budget.")
-        return Bundle(document, output, used)
-    for _, item in ranked:
-        document["items"].append(item)
-        document["omitted"] -= 1
-        trial, amount = serialize()
-        if amount <= budget:
-            output, used = trial, amount
-        else:
-            document["items"].pop()
-            document["omitted"] += 1
+            selected.append(item)
+            document["omitted"] = new
+            if not fast and serialize()[1] > budget:
+                selected.pop()
+                document["omitted"] = old
+                continue
+            break
+    output, used = serialize()
+    if used > budget:
+        raise Error("Output exceeded budget. Retry with a higher budget.")
+
+    # Account for missing prerequisites and proofs separately from optional history.
+    # Only trim the tail if the warning itself needs space. Recompute the gaps after
+    # each trim, since the removed item could be a prerequisite too.
+    if document["omitted"]:
+        required = {("check", key) for key in focus.proofs}
+        for row in view["records"]:
+            key = row["id"]
+            if key in focus.related and key not in focus.targets:
+                required.add((row["kind"], key))
+        limit = 3
+        while True:
+            included = {(i["kind"], i["id"]) for i in document["items"]}
+            cited = {
+                ("check", i[field])
+                for i in document["items"]
+                for field in ("evidence", "failed_run", "regression", "retested_by")
+                if i.get(field)
+            }
+            missing = sorted(key for _, key in (required | cited) - included)
+            if not missing:
+                if "missing" in document:
+                    del document["missing"]
+                    document["warnings"].remove("incomplete-context")
+                    output, used = serialize()
+                break
+            if "missing" not in document:
+                document["warnings"].append("incomplete-context")
+            document["missing"] = missing[:limit]
+            output, used = serialize()
+            if used <= budget:
+                break
+            if limit > 1:
+                limit -= 1
+            elif document["items"]:
+                removed = document["items"].pop()
+                document["omitted"] += int(removed["kind"] != "attempt")
+            elif limit:
+                limit = 0
+            else:
+                raise Error(f"Header with warnings needs {used} tokens. Increase the budget.")
     return Bundle(document, output, used)

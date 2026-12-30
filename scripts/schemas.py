@@ -42,6 +42,10 @@ def obj(**fields):
     }
 
 
+def optional(body, **fields):
+    return {**body, "properties": {**body["properties"], **fields}}
+
+
 def ref(name):
     return {"$ref": "#/$defs/" + name}
 
@@ -50,17 +54,29 @@ def const(value):
     return {"const": value}
 
 
-def schema(name, content, definitions=None):
+def schema(name, content, definitions=None, version=1):
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
-        "$id": "urn:ikarus:continuity:" + name + ":v1",
-        "title": "Continuity " + name + " v1",
+        "$id": f"urn:ikarus:continuity:{name}:v{version}",
+        "title": f"Continuity {name} v{version}",
         **({"$defs": definitions} if definitions else {}),
         **content,
     }
 
 
 META = {"seq": POS, "time": DATE, "worktree": TREE}
+ANCHOR = obj(commit=maybe(COMMIT), overlay=maybe(HASH), evidence=maybe(RUN))
+RESOLUTION = obj(seq=POS, cause=TEXT, why=TEXT, evidence=maybe(RUN))
+EXPERIENCE = {
+    "id": ID,
+    "status": {"enum": ["open", "resolved", "reopened", "needs-review"]},
+    "resolution": maybe(RESOLUTION),
+}
+DETAILS = {
+    "regression": RUN,
+    "retested_by": RUN,
+    "reopening": obj(seq=POS, why=TEXT),
+}
 MEMORY = {
     "id": ID,
     "kind": KINDS,
@@ -155,19 +171,33 @@ EVENTS = {
 }
 
 
-def contracts():
+EVENTS_V2 = {
+    "memory.add": optional(obj(**MEMORY), anchor=ANCHOR, scope=ID),
+    "memory.anchor": obj(id=ID, paths=array(), anchor=ANCHOR, why=TEXT),
+    "failure": obj(**FAILURE, failed_run=RUN),
+    "checkpoint": obj(**CHECKPOINT, task=ID),
+    "experience.resolve": obj(id=ID, cause=TEXT, why=TEXT, evidence=maybe(RUN)),
+    "experience.reopen": obj(id=ID, why=TEXT),
+}
+
+
+def event_contract(events, version):
     event = obj(
-        v=const(1),
+        v=const(version),
         **META,
-        type={"enum": list(EVENTS)},
+        type={"enum": list(events)},
         data={"type": "object"},
         prev=HASH,
         hash=HASH,
     )
     event["allOf"] = [
         {"if": {"properties": {"type": const(name)}}, "then": {"properties": {"data": body}}}
-        for name, body in EVENTS.items()
+        for name, body in events.items()
     ]
+    return schema("event", event, DEFS, version)
+
+
+def contracts():
     status = obj(
         schema=const("continuity.status/v1"),
         project_name=TEXT,
@@ -218,10 +248,22 @@ def contracts():
             }
         ),
         sessions=array(obj(**META, **SESSION, ended=maybe(DATE), last_seq=POS)),
-        failures=array(obj(**META, **FAILURE)),
-        checkpoints=array(obj(**META, **CHECKPOINT)),
-        timeline=array(obj(**META, type={"enum": list(EVENTS)}, subject=TEXT, detail=TEXT)),
+        failures=array(optional(obj(**META, **FAILURE), **EXPERIENCE, failed_run=RUN, **DETAILS)),
+        checkpoints=array(optional(obj(**META, **CHECKPOINT), task=ID)),
+        timeline=array(
+            obj(**META, type={"enum": list(EVENTS | EVENTS_V2)}, subject=TEXT, detail=TEXT)
+        ),
         checks=array(ID),
+    )
+    records = status["properties"]["records"]
+    runs = status["properties"]["runs"]["items"]
+    runs["oneOf"] = [optional(run, task_latest=BOOL) for run in runs["oneOf"]]
+    records["items"] = optional(records["items"], scope=ID, anchor=ANCHOR)
+    status = optional(
+        status,
+        actions=array(
+            optional(obj(**META, **EXPERIENCE, text=TEXT, paths=array(), task=maybe(ID)), **DETAILS)
+        ),
     )
     handoff = obj(
         schema=const("continuity.handoff/v1"),
@@ -246,10 +288,28 @@ def contracts():
             )
         ),
     )
+    items = handoff["properties"]["items"]
+    items["items"] = optional(
+        items["items"],
+        scope=ID,
+        topic=ID,
+        value=TEXT,
+        anchor=ANCHOR,
+        evidence=RUN,
+        event_id=ID,
+        failed_run=RUN,
+        regression=RUN,
+        retested_by=RUN,
+        resolution=RESOLUTION,
+        task=maybe(ID),
+        depends_on=array(ID),
+    )
+    handoff = optional(handoff, focus=array(ID), missing=array(ID))
     return {
-        "event": schema("event", event, DEFS),
-        "status": schema("status", status, DEFS),
-        "handoff": schema("handoff", handoff),
+        "event-v1": event_contract(EVENTS, 1),
+        "event-v2": event_contract(EVENTS_V2, 2),
+        "status-v1": schema("status", status, DEFS),
+        "handoff-v1": schema("handoff", handoff),
     }
 
 
@@ -258,7 +318,7 @@ def main():
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     for name, data in contracts().items():
-        path = DIRECTORY / (name + "-v1.schema.json")
+        path = DIRECTORY / (name + ".schema.json")
         content = json.dumps(data, indent=2) + "\n"
         if args.check:
             if path.read_text() != content:

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from .base import Json
+from . import experience
+from .base import Json, canonical, digest
 from .git import Git
 from .privacy import Policy
 from .state import ACTIVE, State, checkpoint_checks, finding, memory_views, session_findings
@@ -16,6 +17,7 @@ PROSE = {
     "error",
     "attempt",
     "outcome_text",
+    "cause",
     "progress_note",
     "excerpt",
     "agent",
@@ -72,6 +74,7 @@ def public_view(policy: Policy, payload: Json) -> Json:
             "name",
             "task",
             "topic",
+            "scope",
             "session",
             "open",
             "checks",
@@ -89,20 +92,57 @@ def public_view(policy: Policy, payload: Json) -> Json:
     return clean(payload)
 
 
+def _overlays(snapshot: Json, watched: set[str]) -> dict[str, str]:
+    """Index visible dirty fingerprints under watched files and parent directories."""
+    changed: dict[str, list[tuple[str, str, str]]] = {}
+    for f in snapshot["files"]:
+        path = f["path"]
+        while path:
+            if path in watched:
+                changed.setdefault(path, []).append((f["path"], f["fingerprint"], f["index"]))
+            path = path.rpartition("/")[0]
+    return {p: digest(canonical(files)) for p, files in changed.items()}
+
+
+def _overlay(paths: list[str], changes: dict[str, str]) -> str | None:
+    values = [changes[p] for p in paths if p in changes]
+    return digest(canonical(values)) if values else None
+
+
+def observe(snapshot: Json, paths: list[str], evidence: str | None) -> Json:
+    """Keep no checkout contents or duplicate private path names in the anchor."""
+    return {
+        "commit": snapshot["head"],
+        "overlay": _overlay(paths, _overlays(snapshot, set(paths))),
+        "evidence": evidence,
+    }
+
+
 def _changed_anchors(
-    git: Git, state: State, policy: Policy, dirty: set[str], head: str | None
+    git: Git, state: State, policy: Policy, snapshot: Json, restricted_parents: set[str]
 ) -> set[str]:
-    """Group legacy records to avoid launching Git separately for every entry."""
-    anchored = [r for r in state.records.values() if r["state"] == ACTIVE and r["legacy"]]
-    policy.consider(path for row in anchored for path in row["paths"])
+    """Native observations and legacy imports share the batched Git comparison."""
+    anchored = [
+        r
+        for r in state.records.values()
+        if r["state"] == ACTIVE and (r.get("anchor") or r["legacy"])
+    ]
+    if not anchored:
+        return set()
+    watched = {path for row in anchored for path in row["paths"]}
+    policy.consider(watched)
+    changes = _overlays(snapshot, watched)
+    head = snapshot["head"]
     by_commit: dict[str, list[Json]] = {}
     stale = set()
     for row in anchored:
-        anchor = row["legacy"]
+        anchor = row.get("anchor") or row["legacy"]
         if (
-            anchor["review"]
-            or dirty.intersection(row["paths"])
+            anchor.get("review")
+            or restricted_parents.intersection(row["paths"])
+            or _overlay(row["paths"], changes) != anchor.get("overlay")
             or any(not policy.allow(path) for path in row["paths"])
+            or (anchor["commit"] is None and head is not None)
         ):
             stale.add(row["id"])
         elif anchor["commit"] != head:
@@ -117,13 +157,15 @@ def _changed_anchors(
     return stale
 
 
-def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[str]) -> Json:
+def assess(git: Git, state: State, policy: Policy, invalid: set[str]) -> Json:
+    restricted_parents: set[str] = set()
+    snapshot = git.snapshot(policy, restricted_parents=restricted_parents)
     wt = git.worktree
     previous = state.previous(wt)
     runs = state.run_views(wt, snapshot, invalid)
     dirty = {f["path"] for f in snapshot["files"]}
-    stale_legacy = _changed_anchors(git, state, policy, dirty, snapshot["head"])
-    rows, issues = memory_views(state, runs, stale_legacy)
+    changed_anchors = _changed_anchors(git, state, policy, snapshot, restricted_parents)
+    rows, issues = memory_views(state, runs, changed_anchors)
     for name in sorted(invalid):
         issues.append(finding("invalid-check", "Review and register this command again.", name))
     registered = git.registered_trees()
@@ -174,7 +216,7 @@ def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[
     if any("U" in f["status"] or f["status"] in ("AA", "DD") for f in snapshot["files"]):
         issues.append(finding("unmerged", "Git has unresolved merge conflicts."))
     for run in runs:
-        if not run["latest"]:
+        if not run["latest"] and not run["task_latest"]:
             continue
         if run["outcome"] == "unfinished":
             issues.append(
@@ -193,6 +235,23 @@ def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[
         status: sum(row["state"] == ACTIVE and row["status"] == status for row in rows)
         for status in ("pending", "claimed", "failed", "verified")
     }
+    failures, actions = experience.project(state.experiences.values(), runs, rows)
+    for item in (*failures, *actions):
+        if item["worktree"] != wt:
+            continue
+        if item["status"] == "needs-review":
+            issues.append(
+                finding("resolution-stale", "Recheck the resolution evidence.", item["id"])
+            )
+        elif item.get("regression"):
+            issues.append(
+                finding(
+                    "regression",
+                    "A check failed again after resolution.",
+                    item["id"],
+                    item["regression"],
+                )
+            )
     return public_view(
         policy,
         {
@@ -208,7 +267,8 @@ def assess(git: Git, state: State, policy: Policy, snapshot: Json, invalid: set[
             "reviews": issues,
             "runs": runs,
             "sessions": list(state.sessions.values()),
-            "failures": state.failures,
+            "failures": failures,
+            **({"actions": actions} if actions else {}),
             "checkpoints": state.checkpoints,
             "timeline": state.timeline,
             "checks": sorted(

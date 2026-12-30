@@ -43,7 +43,7 @@ class Retrieval(Protocol):
     def score(self, task: str, item: Json) -> float: ...
 
 
-def terms(text: str) -> set[str]:
+def tokens(text: str) -> list[str]:
     stop = {
         "the",
         "and",
@@ -59,7 +59,11 @@ def terms(text: str) -> set[str]:
         "open",
         "continue",
     }
-    return {word for word in re.findall(r"[^\W_]{2,}", text.casefold()) if word not in stop}
+    return [word for word in re.findall(r"[^\W_]{2,}", text.casefold()) if word not in stop]
+
+
+def terms(text: str) -> set[str]:
+    return set(tokens(text))
 
 
 class Lexical:
@@ -83,10 +87,36 @@ def quote(value: str) -> str:
     return re.sub(r"[<>\[\]\x60*|]", lambda m: f"\\u{ord(m[0]):04x}", canonical(value))
 
 
-def render_item(item: Json) -> str:
+def render_item(item: Json, *, grouped: bool = False, previous: Json | None = None) -> str:
     author = "" if item["authority"] == "observation" else item["authority"]
-    labels = " ".join(x for x in (item["kind"], item["id"], author, item["status"]) if x)
+    kind = item.get("event_id", item["kind"])
+    key = "" if item.get("event_id") == item["id"] else item["id"]
+    labels = " ".join(x for x in (kind, key, author, item["status"]) if x)
+    if item["kind"] == "attempt":
+        labels = f"{item['id']} reported attempt"
+    elif grouped and item["kind"] == "check":
+        labels = f"{item['id']} {item['status']}"
     paths = " ".join(quote(path) for path in item["paths"])
+    if grouped and item["kind"] in {
+        "requirement",
+        "constraint",
+        "decision",
+        "convention",
+        "dependency",
+    }:
+        # Share metadata only between consecutive records with identical scope.
+        # Each untrusted field remains a separately quoted value.
+        shared = previous and all(
+            previous[k] == item[k] for k in ("kind", "authority", "status", "paths")
+        )
+        header = (
+            ""
+            if shared
+            else "- " + " ".join(filter(None, (item["kind"], author, item["status"], paths))) + "\n"
+        )
+        return header + f"  {item['id']} {quote(item['text'])}\n"
+    if grouped:
+        return f"- {labels} {quote(item['text'])}" + (f" {paths}" if paths else "") + "\n"
     return f"- {labels}  {quote(item['text'])}" + (f"  {paths}" if paths else "") + "\n"
 
 
@@ -100,7 +130,12 @@ class Portable:
         meter = document["meter"]
         title = f"# Continuity v1 / {self.name} / event {document['revision']}"
         revision = f"{quote(git['branch'])} @ {git['head'] or 'unborn'} · tree {git['stamp'][:12]}"
-        focus = f"Focus  {quote(document['task'])}"
+        grouped = bool(document.get("focus"))
+        focus = ("Focus " if grouped else "Focus  ") + quote(document["task"])
+        if grouped and document["focus"] != [document["task"].casefold()]:
+            focus += "  " + ", ".join(document["focus"])
+        if document.get("missing"):
+            focus += " · Missing " + ", ".join(document["missing"]) + " (see status)"
         note = f"Budget {meter['budget']} ({meter['kind']}, {meter['name']}) · omitted {document['omitted']}"
         health = (
             "Checkpoint "
@@ -108,8 +143,23 @@ class Portable:
             + " · reviews "
             + (", ".join(document["warnings"]) or "none")
         )
+        if grouped:
+            title = f"# Continuity v1 {self.name} #{document['revision']}"
+            revision = f"{quote(git['branch'])}@{git['head'] or 'unborn'} tree {git['stamp'][:12]}"
+            health = "Checkpoint " + document["checkpoint"]
+            if document["warnings"]:
+                health += " · " + " ".join(document["warnings"])
+            note = f"{meter['budget']} {meter['kind']} ({meter['name']}) · {document['omitted']} omitted"
         lines = [title, focus, revision, health, document["safety"], self.guidance, note, ""]
-        return "\n".join(lines) + "\n" + "".join(render_item(item) for item in document["items"])
+        items = document["items"]
+        return (
+            "\n".join(lines)
+            + "\n"
+            + "".join(
+                render_item(item, grouped=grouped, previous=items[i - 1] if i else None)
+                for i, item in enumerate(items)
+            )
+        )
 
 
 ADAPTERS = {

@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from pathlib import Path
 
-from . import checks
+from . import checks, experience
 from .base import Error, Json, canonical, digest
 from .git import Git
 from .legacy import read_brief
@@ -13,6 +13,7 @@ from .privacy import Policy, private_terms, safe_id, scrub, suspicious
 from .state import KINDS, PROGRESS, State, checkpoint_checks
 from .store import SCHEMA, Store, Transaction
 from .view import assess
+from .view import observe as capture_anchor
 
 
 def _confirm(approved: bool) -> None:
@@ -43,10 +44,12 @@ def _record(
     developer: bool = False,
     topic: str = "",
     value: str = "",
+    scope: str = "",
     why: str = "",
     rejected=(),
     supersedes: str | None = None,
     legacy: Json | None = None,
+    anchor: Json | None = None,
 ) -> Json:
     safe_id(key)
     policy.guard_id(key)
@@ -57,8 +60,11 @@ def _record(
         raise Error("Unknown memory kind.")
     if topic:
         safe_id(topic)
-    if value and not topic:
-        raise Error("Provide a topic for the comparison value.")
+    if scope:
+        safe_id(scope)
+        policy.guard_id(scope)
+    if (value or scope) and not topic:
+        raise Error("Provide a topic for the comparison value or scope.")
     if kind == "decision" and not why.strip() and not legacy:
         raise Error("Explain the decision with --why.")
     if supersedes and not developer:
@@ -83,13 +89,15 @@ def _record(
         "depends_on": deps,
         "topic": topic,
         "value": policy.text(value, limit=256),
+        **({"scope": scope} if scope else {}),
         "why": policy.text(why),
         "rejected": [policy.text(x, required=True) for x in rejected],
         "supersedes": supersedes,
         "legacy": legacy,
+        **({"anchor": anchor} if anchor else {}),
         "quarantined": quarantined,
     }
-    event = tx.append("memory.add", record)
+    event = tx.append("memory.add", record, version=2 if anchor or scope else 1)
     state.apply(event)
     return event
 
@@ -111,7 +119,7 @@ class Project:
                     checks.validate(registered.get(name, {}), checksum, observation=True)
                 except (Error, OSError):
                     invalid.add(name)
-        return assess(self.git, state, policy, self.git.snapshot(policy), invalid)
+        return assess(self.git, state, policy, invalid)
 
     def status(self) -> Json:
         with self.store.transaction() as tx:
@@ -155,14 +163,83 @@ class Project:
             "configuration": view["settings"],
         }
 
-    def record(
-        self, key: str, kind: str, text: str, *, expected: int | None = None, **fields
+    def _anchor(
+        self, tx: Transaction, state: State, policy: Policy, paths: list[str], evidence: str | None
     ) -> Json:
-        if "legacy" in fields:
-            raise Error("Use import-brief for legacy records.")
+        if not paths:
+            raise Error("Supply at least one visible path for an implementation observation.")
+        if evidence is None:
+            snapshot = self.git.snapshot(policy)
+        else:
+            view = self._view(state, policy, tx.checks())
+            if not any(r["id"] == evidence and r["current"] for r in view["runs"]):
+                raise Error("Use a current passing check as observation evidence.")
+            snapshot = view["git"]
+        if snapshot["restricted_tracked"]:
+            raise Error("Restricted tracked changes prevent a complete observation.")
+        return capture_anchor(snapshot, paths, evidence)
+
+    def record(
+        self,
+        key: str,
+        kind: str,
+        text: str,
+        *,
+        expected: int | None = None,
+        observe: bool | None = None,
+        evidence: str | None = None,
+        **fields,
+    ) -> Json:
+        if "legacy" in fields or "anchor" in fields:
+            raise Error("Use import-brief for legacy records or observe for a new Git anchor.")
         with self.store.transaction(expected) as tx:
             state = State.replay(tx.events)
-            return _record(tx, state, self._policy(state), key, kind, text, **fields)
+            policy = self._policy(state)
+            paths = policy.paths(fields.get("paths", ()), strict=True)
+            fields["paths"] = paths
+            if observe is None:
+                observe = (kind == "dependency" and bool(paths)) or evidence is not None
+            if observe:
+                if kind in {"task", "issue"}:
+                    raise Error("Link task evidence with the task command.")
+                fields["anchor"] = self._anchor(tx, state, policy, paths, evidence)
+            elif evidence is not None:
+                raise Error("Observation evidence requires a Git anchor.")
+            return _record(tx, state, policy, key, kind, text, **fields)
+
+    def reanchor(
+        self,
+        key: str,
+        why: str,
+        *,
+        paths=(),
+        evidence: str | None = None,
+        approved: bool = False,
+        expected: int | None = None,
+    ) -> Json:
+        """Explicitly attest or refresh an observation without rewriting its source."""
+        _confirm(approved)
+        with self.store.transaction(expected) as tx:
+            state = State.replay(tx.events)
+            row = state.record(key)
+            if row["authority"] != "developer" or row["status"]:
+                raise Error("Choose an active developer observation, not a task or suggestion.")
+            policy = self._policy(state)
+            selected = policy.paths(paths or row["paths"], strict=True)
+            old_proof = row["evidence"]
+            if old_proof and not evidence:
+                raise Error("Supply current evidence for this check-backed observation.")
+            anchor = self._anchor(tx, state, policy, selected, evidence)
+            return tx.append(
+                "memory.anchor",
+                {
+                    "id": key,
+                    "paths": selected,
+                    "anchor": anchor,
+                    "why": policy.text(why, required=True),
+                },
+                version=2,
+            )
 
     def review(
         self,
@@ -192,6 +269,10 @@ class Project:
                 # cannot retroactively authorize its downstream suggestions.
                 state.reviewed[key] = state.revision + 1
                 item["authority"] = "developer"
+                if supersedes:
+                    state.records[supersedes].update(
+                        state="superseded", replaced_by=key, updated=state.revision + 1
+                    )
                 view = self._view(state, self._policy(state), tx.checks())
                 if any(r["id"] == key and r["review"] for r in view["records"]):
                     raise Error("Resolve stale evidence or prerequisites before accepting.")
@@ -317,12 +398,30 @@ class Project:
             return updated
 
     def failure(
-        self, error: str, attempt: str, outcome: str, *, task: str | None = None, paths=()
+        self,
+        error: str,
+        attempt: str,
+        outcome: str,
+        *,
+        task: str | None = None,
+        paths=(),
+        run: str | None = None,
+        expected: int | None = None,
     ) -> Json:
-        with self.store.transaction() as tx:
+        with self.store.transaction(expected) as tx:
             state = State.replay(tx.events)
             policy = self._policy(state)
-            if task:
+            if run is not None:
+                source = state.runs.get(run)
+                if (
+                    not source
+                    or source["outcome"] != "failed"
+                    or source["worktree"] != self.git.worktree
+                    or (task is not None and source["task"] != task)
+                ):
+                    raise Error("Link a failed run for this task in this checkout.")
+                task = source["task"]
+            if task is not None:
                 state.record(task, task=True)
             return tx.append(
                 "failure",
@@ -332,7 +431,74 @@ class Project:
                     "error": policy.text(error, required=True),
                     "attempt": policy.text(attempt, required=True),
                     "outcome_text": policy.text(outcome, required=True),
+                    **({"failed_run": run} if run else {}),
                 },
+                version=2 if run else 1,
+            )
+
+    def _experience(self, state: State, key: str) -> Json:
+        row = state.experiences.get(key)
+        if not row or row["worktree"] != self.git.worktree:
+            raise Error("Choose a failure or action ID from this checkout.")
+        return row
+
+    def resolve(
+        self,
+        key: str,
+        why: str,
+        *,
+        cause: str = "",
+        evidence: str | None = None,
+        approved: bool = False,
+        expected: int | None = None,
+    ) -> Json:
+        """Record a reviewed fix. A manual resolution never marks the task verified."""
+        _confirm(approved)
+        with self.store.transaction(expected) as tx:
+            state = State.replay(tx.events)
+            entry = self._experience(state, key)
+            policy = self._policy(state)
+            view = self._view(state, policy, tx.checks())
+            rows = view["failures"] if "error" in entry else view["actions"]
+            current = next(r for r in rows if r["id"] == key)
+            if current["status"] == "resolved":
+                raise Error("This item is already resolved. Reopen it before another resolution.")
+            if evidence is not None:
+                runs = {r["id"]: r for r in view["runs"]}
+                records = {r["id"]: r for r in view["records"]}
+                if evidence not in runs or not experience.supports(
+                    current, runs[evidence], runs, records
+                ):
+                    raise Error(
+                        "Use a newer current pass for this task covering the failed checks."
+                    )
+            if cause and "error" not in entry:
+                raise Error("Only failures have a cause.")
+            return tx.append(
+                "experience.resolve",
+                {
+                    "id": key,
+                    "cause": policy.text(cause),
+                    "why": policy.text(why, required=True),
+                    "evidence": evidence,
+                },
+                version=2,
+            )
+
+    def reopen(
+        self, key: str, why: str, *, approved: bool = False, expected: int | None = None
+    ) -> Json:
+        _confirm(approved)
+        with self.store.transaction(expected) as tx:
+            state = State.replay(tx.events)
+            entry = self._experience(state, key)
+            resolution = entry["resolution"]
+            if not resolution or entry.get("reopening", entry)["seq"] > resolution["seq"]:
+                raise Error("Only a previously resolved item can be reopened.")
+            return tx.append(
+                "experience.reopen",
+                {"id": key, "why": self._policy(state).text(why, required=True)},
+                version=2,
             )
 
     def start(self, key: str, agent: str, paths=(), *, expected: int | None = None) -> Json:
@@ -365,6 +531,7 @@ class Project:
         self,
         *,
         session: str | None = None,
+        task: str | None = None,
         note: str = "",
         pending=(),
         paths=(),
@@ -375,6 +542,8 @@ class Project:
             state = State.replay(tx.events)
             if session:
                 state.session(session, self.git.worktree)
+            if task is not None:
+                state.record(task, task=True)
             policy = self._policy(state)
             view = self._view(state, policy, tx.checks())
             verified = {
@@ -387,6 +556,7 @@ class Project:
                 "checkpoint",
                 {
                     "session": session,
+                    **({"task": task} if task else {}),
                     "git": view["git"],
                     "paths": selected,
                     "note": policy.text(note),
@@ -401,6 +571,7 @@ class Project:
                     "checks": checkpoint_checks(view["runs"]),
                     "reviews": sorted({r["code"] for r in view["reviews"]} - {"stale-checkpoint"}),
                 },
+                version=2 if task else 1,
             )
 
     def register(

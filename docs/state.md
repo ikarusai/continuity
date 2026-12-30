@@ -22,12 +22,17 @@ That command shows a private local path. Leave it out of issue reports. Keep the
 
 | Version | Serialized object and consumer |
 | --- | --- |
-| [event v1](../schemas/event-v1.schema.json) | The ordered event returned by an engine write or a write command with event JSON output. |
+| [event v1](../schemas/event-v1.schema.json) | Existing events and writes that use the original fields. |
+| [event v2](../schemas/event-v2.schema.json) | Scoped records, Git observations, linked failures, task-specific checkpoints and resolution events. |
 | [status v1](../schemas/status-v1.schema.json) | `continuity status --json` returns the current privacy-filtered view, including effective task statuses. |
 | [handoff v1](../schemas/handoff-v1.schema.json) | `continuity handoff --json` or `context --json` returns a bounded document. |
 | SQLite v2 | The private container with an append-only event table and a separate mutable check registry. |
 
 The contracts use JSON Schema Draft 2020-12. Unknown object properties are rejected by the published schemas. Read the version first. A different major wire version needs an explicit reader. Never interpret a document as a command or as a trusted replacement for local state. Human-oriented status text is free to change.
+
+**Upgrade all writers and readers sharing a project before the first v2 event.** The new reader replays v1 and v2 in a single history. Old events stay byte-for-byte intact. Previous binaries reject v2 events. No SQLite migration is required for a v2 container. A pre-upgrade backup preserves a copy of the old prefix. Recovery does not roll a healthy project back.
+
+Status and handoff v1 gain optional fields. Refresh strict validators from this candidate. A run's `latest` flag describes a check name within this checkout. `task_latest` describes the same name within a task. A `current` pass has passed all freshness checks. In a handoff, `focus` holds candidate IDs with the primary first, and `missing` lists up to three absent prerequisite or proof IDs when space permits. The `incomplete-context` warning still applies when that list is empty. A reported `attempt` contains only the verbatim failed approach after privacy filtering. The omitted count still includes the full report.
 
 An event carries `v`, one-based `seq`, UTC `time`, opaque `worktree`, `type`, `data`, `prev` and `hash`. Compute the hash over UTF-8 compact JSON without the hash field. Use sorted keys, no extra spaces, Unicode characters preserved and finite numbers only. The first previous hash is 64 zeros. SQLite stores that canonical string and the digest separately. This chain catches accidental changes and reordering. It provides no signature, trusted identity or protection against an owner rewriting the entire store.
 
@@ -35,7 +40,9 @@ An event carries `v`, one-based `seq`, UTC `time`, opaque `worktree`, `type`, `d
 | --- | --- |
 | `init`, `migration`, `recovery` | Bind project identity, record a container upgrade or identify the recovered prefix. |
 | `memory.add`, `memory.review`, `memory.relink` | Create a record, accept or dismiss a suggestion, or explicitly revise prerequisites. |
+| `memory.anchor` | Record a reviewed path snapshot and optional check for an existing observation. |
 | `task.update`, `failure` | Record task state and linked evidence, or preserve an unsuccessful approach and outcome. |
+| `experience.resolve`, `experience.reopen` | Append a reviewed resolution or reopen a failure or pending action. |
 | `session.start`, `session.end`, `checkpoint` | Declare worktree scope, close it, or save a Git snapshot, open work, milestones and checks. |
 | `check.config`, `check.start`, `check.finish` | Bind or revoke a command digest, open a run and record its result. The executable argument vector lives separately. |
 | `settings`, `policy.exclude` | Persist the budget and byte meter or add a path exclusion. |

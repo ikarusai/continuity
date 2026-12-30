@@ -21,13 +21,13 @@ uv run --frozen python scripts/build.py --out .out/second
 
 On macOS or Linux compare the builds with `diff -r dist .out/second`. In PowerShell compare `Get-Content dist/SHA256SUMS` with `Get-Content .out/second/SHA256SUMS` using `Compare-Object`. Verify both directories using the script. It rejects unexpected entries. The script **executes the supplied software** in temporary directories. Use it only for builds you trust. For a download, check the manifest and its source first using the [installation guide](install.md).
 
-| Output for 0.2.0rc1 | Use |
+| Output for 0.2.0rc2 | Use |
 | --- | --- |
-| `ikarus_continuity_cli-0.2.0rc1-py3-none-any.whl` | Install the command in a Python environment. |
-| `ikarus_continuity_cli-0.2.0rc1.tar.gz` | Inspect the source distribution, documentation, contracts and fixtures. |
-| `continuity-0.2.0rc1.pyz` | Run without installing a Python package. Supply Python and Git. |
-| `gatehouse-demo-0.2.0rc1.zip` | Extract the app, examples and demo guide, then create the synthetic Git repository locally. |
-| `continuity-0.2.0rc1-demo.mp4` | Watch the recorded failure and recovery. |
+| `ikarus_continuity_cli-0.2.0rc2-py3-none-any.whl` | Install the command in a Python environment. |
+| `ikarus_continuity_cli-0.2.0rc2.tar.gz` | Inspect the source distribution, documentation, contracts and fixtures. |
+| `continuity-0.2.0rc2.pyz` | Run without installing a Python package. Supply Python and Git. |
+| `gatehouse-demo-0.2.0rc2.zip` | Extract the app, examples and demo guide, then create the synthetic Git repository locally. |
+| `continuity-0.2.0rc2-demo.mp4` | Watch the recorded failure and recovery. |
 | `SHA256SUMS` | Compare SHA-256 digests for all five files. |
 
 The [build script](../scripts/build.py) accepts only approved source locations and rejects links, private state and selected sensitive file types. It verifies tracked content against the source archive and package code against the wheel, checks license files, fixes archive ZIP metadata and sets `SOURCE_DATE_EPOCH=1704067200` and `PYTHONHASHSEED=0`. The date is a packaging constant. Record the actual Git revision separately.

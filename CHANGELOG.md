@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0rc2 · Unreleased
+
+- Find a task from symptoms, related requirements, paths, failed approaches or check names. Carry its prerequisite chain and cited evidence into a bounded handoff. Flag ambiguous matches and missing evidence.
+- Compare explicit quantities, bounds and labels within a topic and scope. Incompatible approved values block dependent completion even if the underlying test passes.
+- Tie implementation observations to Git paths and optional passing checks. Revalidate a changed observation with `reanchor` and review its dependants.
+- Keep pending actions from earlier checkpoints. Trace a reported failure to a failed run, the reviewed fix and a later pass. Reopen work on a matching regression.
+- Preserve existing history and the SQLite v2 container. New event shapes use event v2. Upgrade readers before writing those events. See [state compatibility](docs/state.md#contracts).
+- Add [reproducible reasoning and retrieval comparisons](docs/reasoning.md) on the original audit inputs.
+
 ## 0.2.0rc1 · Unreleased
 
 First standalone candidate for the local Continuity CLI.

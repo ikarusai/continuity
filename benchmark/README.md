@@ -14,26 +14,26 @@ The longer run adds six intervening maintenance sessions with source review, des
 | Transcript suffix | 0 | 0 | 8 | 5 | 8 | 4,480 |
 | Full transcript | 24 | 8 | 0 | 5 | 8 | 9,480 |
 | Carefully maintained note | 24 | 8 | 0 | 5 | 8 | 840 |
-| Continuity | 24 | 8 | 0 | 8 | 8 | 4,451 |
+| Continuity | 24 | 8 | 0 | 8 | 8 | 4,392 |
 
 A carefully maintained note wins on size. It assumes a person captured every essential fact, copied the real exit and removed private material. That work is free in this comparison. Like the full transcript, it includes the prior and current Git revision and short status. Those observations missed all three same-status byte changes. A person recording file digests could also catch them.
 
-Continuity used 4,451 estimated tokens across eight handoffs, about **53% fewer** than the full transcripts on this fixture. It encoded more context than the curated note, including provenance, review flags and checkout fingerprints. This comparison cannot predict savings on your project.
+Continuity used 4,392 estimated tokens across eight handoffs, about **54% fewer** than the full transcripts on this fixture. It encoded more context than the curated note, including provenance, review flags and checkout fingerprints. This comparison cannot predict savings on your project.
 
 ### The budget matters
 
 | History | Limit per case | Facts / 24 | Decisions / 8 | Repeated attempts ↓ | Stale or fresh / 8 | Exits / 8 | Estimated tokens, total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Short | 256 | 24 | 0 | 7 | 8 | 8 | 2,034 |
-| Short | 384 | 24 | 8 | 0 | 8 | 8 | 3,027 |
-| Short | 560 | 24 | 8 | 0 | 8 | 8 | 4,014 |
-| Short | 1,000 | 24 | 8 | 0 | 8 | 8 | 4,028 |
-| Longer | 256 | 21 | 0 | 8 | 8 | 8 | 2,029 |
-| Longer | 384 | 24 | 5 | 0 | 8 | 8 | 3,042 |
-| Longer | 560 | 24 | 8 | 0 | 8 | 8 | 4,451 |
-| Longer | 1,000 | 24 | 8 | 0 | 8 | 8 | 7,957 |
+| Short | 256 | 24 | 8 | 0 | 8 | 8 | 2,023 |
+| Short | 384 | 24 | 8 | 0 | 8 | 8 | 3,030 |
+| Short | 560 | 24 | 8 | 0 | 8 | 8 | 3,880 |
+| Short | 1,000 | 24 | 8 | 0 | 8 | 8 | 3,882 |
+| Longer | 256 | 24 | 8 | 0 | 8 | 8 | 2,013 |
+| Longer | 384 | 24 | 8 | 0 | 8 | 8 | 3,036 |
+| Longer | 560 | 24 | 8 | 0 | 8 | 8 | 4,392 |
+| Longer | 1,000 | 24 | 8 | 0 | 8 | 8 | 7,914 |
 
-These are the Continuity rows. [Short measurements](results.json) and [longer measurements](extended.json) contain every workflow, case, budget, omission count and finding. The short full transcripts total 4,456 estimated tokens. At 560, the short transcript suffix can retain the whole transcript. At 256, important decisions and failed attempts drop out of the structured bundle. Check the omission count before acting.
+These are the Continuity rows. [Short measurements](results.json) and [longer measurements](extended.json) contain every workflow, case, budget, omission count and finding. The short full transcripts total 4,456 estimated tokens. At 560, the short transcript suffix can retain the whole transcript. At 256, the reader recovered the exact failed approach in all sixteen handoffs. The compiler can extract this text into a reported `attempt` when its full report is too long. Check the omission count before acting.
 
 ### Scoring
 
@@ -56,14 +56,18 @@ There are two unique requirements, a superseded choice and a known failed approa
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | Full transcript | Uncapped | 24 | 12 | 12 | 12 | 30,636 |
 | Transcript suffix | 384 | 0 | 0 | 0 | 8 | 4,608 |
-| Continuity by ID | 256 | 24 | 12 | 2 | 12 | 3,013 |
-| Continuity by description | 256 | 24 | 12 | 0 | 12 | 3,030 |
-| Continuity by ID | 384 | 24 | 12 | 12 | 12 | 4,544 |
-| Continuity by description | 384 | 24 | 12 | 12 | 12 | 4,560 |
+| Continuity by ID | 256 | 24 | 12 | 12 | 12 | 3,020 |
+| Continuity by description | 256 | 24 | 12 | 12 | 12 | 3,034 |
+| Continuity by ID | 384 | 24 | 12 | 12 | 12 | 4,590 |
+| Continuity by description | 384 | 24 | 12 | 12 | 12 | 4,549 |
 
 [All five budgets](switchyard.json) · [Measurement script](long_run.py) · [Task definitions](switchyard/topics.json) · [Prototype](switchyard/prototype.py) · [Partial repair](switchyard/rules.py) · [Regression tests](switchyard/regression.py)
 
 The Switchyard reader looks for the recorded attempt, without replaying missing attempts. Each final exit is independently checked. Using the recorded description is easier than recognizing a paraphrase. Neither project is a held-out test. Development used these fixtures to improve ranking, including an early case where a claim displaced a test exit. All counts are for this candidate after those changes.
+
+### Queries beyond task titles
+
+The [reasoning guide](../docs/reasoning.md) explains how a description can locate a task through its prerequisites. An [additional sweep](reasoning/recall.py) scores the same twelve tasks by ID, title, [reworded title and symptom](reasoning/queries.json) across six budgets. It requires six typed items for a complete handoff, including a full failure report. A compact excerpt or a mention of a missing record earns no credit for that record.
 
 ## Scaling imported history
 
@@ -74,7 +78,7 @@ A separate [scale harness](scale.py) creates one module and a separate anchored 
 | 400 | 0.098 s | 0.126 s | 0.272 s | 1 | 13 |
 | 1,000 | 0.151 s | 0.197 s | 0.539 s | 1 | 32 |
 
-These [individual observations](scale-results.json) were collected on macOS 26.7.3 ARM64 with Python 3.12.13 and Git 2.54.0. Timings exclude repository creation. The Git call columns refer to the handoff after the empty commit. Both handoffs used 797 estimated tokens and retained the requested record. Elapsed times depend on machine load, filesystem and history shape. Many unique anchor commits require additional queries. The harness checks correctness without setting a timing threshold.
+These earlier [individual observations](scale-results.json) were collected on macOS 26.7.3 ARM64 with Python 3.12.13 and Git 2.54.0. Timings exclude repository creation. The Git call columns refer to the handoff after the empty commit. Both handoffs used 797 estimated tokens and retained the requested record. Elapsed times depend on machine load, filesystem and history shape. Many unique anchor commits require additional queries. The harness checks correctness without setting a timing threshold.
 
 ## Runtime comparison
 

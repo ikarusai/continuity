@@ -16,6 +16,38 @@ from pathlib import Path
 from .base import Error, Json, canonical, decode, digest, regular, sync_directory, timestamp
 
 SCHEMA = 2
+EVENT_TYPES = {
+    1: frozenset(
+        {
+            "init",
+            "migration",
+            "recovery",
+            "memory.add",
+            "memory.review",
+            "memory.relink",
+            "task.update",
+            "session.start",
+            "session.end",
+            "checkpoint",
+            "failure",
+            "settings",
+            "policy.exclude",
+            "check.config",
+            "check.start",
+            "check.finish",
+        }
+    ),
+    2: frozenset(
+        {
+            "memory.add",
+            "memory.anchor",
+            "failure",
+            "checkpoint",
+            "experience.resolve",
+            "experience.reopen",
+        }
+    ),
+}
 GENESIS = "0" * 64
 REPLACE_GUARD = """CREATE TRIGGER IF NOT EXISTS immutable_replace BEFORE INSERT ON events
        WHEN EXISTS(SELECT 1 FROM events WHERE seq = NEW.seq)
@@ -123,12 +155,20 @@ def _read(db: sqlite3.Connection, project: str) -> list[Json]:
     prev = GENESIS
     for seq, text, checksum in db.execute("SELECT seq, entry, hash FROM events ORDER BY seq"):
         item = decode(text)
-        if isinstance(item, dict) and type(item.get("v")) is int and item["v"] > 1:
-            raise _Incompatible("Newer event version. Upgrade Continuity before recovering.")
+        if isinstance(item, dict) and type(item.get("v")) is int:
+            allowed = EVENT_TYPES.get(item["v"])
+            if (
+                allowed is None
+                or not isinstance(item.get("type"), str)
+                or item["type"] not in allowed
+            ):
+                raise _Incompatible(
+                    "Newer event version or type. Upgrade Continuity before recovering."
+                )
         if (
             not isinstance(item, dict)
             or item.keys() != {"v", "seq", "time", "worktree", "type", "data", "prev"}
-            or item["v"] != 1
+            or type(item["v"]) is not int
             or item["seq"] != seq
             or seq != len(events) + 1
             or not isinstance(item["data"], dict)
@@ -152,9 +192,11 @@ class Transaction:
     def __init__(self, db: sqlite3.Connection, worktree: str, events: list[Json]):
         self.db, self.worktree, self.events = db, worktree, events
 
-    def append(self, kind: str, data: Json) -> Json:
+    def append(self, kind: str, data: Json, *, version: int = 1) -> Json:
+        if kind not in EVENT_TYPES.get(version, ()):
+            raise Error("Unsupported event version or type.")
         item = {
-            "v": 1,
+            "v": version,
             "seq": len(self.events) + 1,
             "time": timestamp(),
             "worktree": self.worktree,

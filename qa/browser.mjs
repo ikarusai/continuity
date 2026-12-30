@@ -101,6 +101,7 @@ try {
   for (const key of [
     'timeline',
     'tasks',
+    'actions',
     'sessions',
     'decisions',
     'memory',
@@ -130,6 +131,7 @@ try {
     'decisions',
     'sessions',
     'tasks',
+    'actions',
     'files',
     'memory',
     'checks',
@@ -148,6 +150,16 @@ try {
   await page.getByText('No outstanding findings').waitFor()
   await shot('resumed')
   assert.equal(JSON.parse(cli('status', '--json')).tasks.verified, 2)
+  await select('failure')
+  await page.getByText('Resolved', { exact: true }).waitFor()
+  await page.getByText('Resolution history', { exact: true }).click()
+  await page.getByText(/Cause · The comparison included/).waitFor()
+  await page.getByText(/Evidence · run-/).waitFor()
+  await accessible()
+  await select('actions')
+  await page.getByText('Document the last valid second.', { exact: true }).waitFor()
+  await page.getByText('Pending', { exact: true }).waitFor()
+  await accessible()
   cli('record', 'hostile', 'task', '</script><img src=https://example.invalid onerror=alert(1)>')
   await open('attack')
   await select('tasks')

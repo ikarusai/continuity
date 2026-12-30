@@ -21,6 +21,8 @@ PARTIAL = (
 )
 FIXED = PARTIAL.replace("now <=", "now <")
 CHECKS = {"safety": "SafetyTests", "boundary": "BoundaryTests"}
+SYMPTOM = "The exact expiry still returns true."
+NEXT_CHANGE = "Make the expiry comparison strict and replay both checks."
 
 
 def git(root: Path, *args: str) -> str:
@@ -123,17 +125,19 @@ def start(root: Path, approved: bool = False) -> Project:
     if failure["outcome"] != "failed" or failure["results"][0]["exit"] != 1:
         raise Error("The expected failing test did not reproduce.")
     p.failure(
-        "The exact expiry still returns true.",
+        SYMPTOM,
         "Rounded elapsed time to whole minutes.",
         "The boundary stayed inclusive.",
         task="cutoff",
         paths=["expiry.py"],
+        run=failure["run"],
     )
     p.task("cutoff", "claimed", note="The editor reported that all tests passed.")
     p.checkpoint(
         session="boundary-fix",
+        task="cutoff",
         note="The boundary test failed despite the editor's claim.",
-        pending=["Make the expiry comparison strict and replay both checks."],
+        pending=[NEXT_CHANGE],
     )
     p.start("review", "Review agent", ["expiry.py", "test_expiry.py"])
     return p
@@ -171,6 +175,7 @@ def finish(root: Path, approved: bool) -> Project:
     p.end("boundary-fix")
     p.end("review")
     p.start("resume", "Next agent", ["expiry.py"])
+    prior = p.status()
     _check_fixture(root, PARTIAL)
     (root / "expiry.py").write_text(FIXED, encoding="utf-8", newline="\n")
     for name, task in (("boundary", "cutoff"), ("safety", "future")):
@@ -181,8 +186,33 @@ def finish(root: Path, approved: bool) -> Project:
         if run["outcome"] != "passed":
             raise Error("Demo check failed during replay.")
         p.task(task, "verified", evidence=run["run"])
+        if task == "cutoff":
+            proof = run["run"]
+    # Only close the original fixture items, never an additional user report.
+    for entries, field, marker in (
+        (prior["failures"], "error", SYMPTOM),
+        (prior.get("actions", []), "text", NEXT_CHANGE),
+    ):
+        for row in entries:
+            if (
+                row["task"] == "cutoff"
+                and row[field] == marker
+                and row["worktree"] == prior["worktree"]
+            ):
+                if row["status"] == "open":
+                    p.resolve(
+                        row["id"],
+                        "Use a strict upper bound in expiry.py and replay the checks.",
+                        cause="The comparison included the expiry instant."
+                        if field == "error"
+                        else "",
+                        evidence=proof,
+                        approved=True,
+                    )
+                break
     p.checkpoint(
         session="resume",
+        task="docs",
         note="Both expiry checks passed on the revised file.",
         pending=["Document the last valid second."],
     )

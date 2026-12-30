@@ -7,18 +7,18 @@ A fictional session clock accepts a session at the exact moment it expires. The 
 Extract the archive into a new directory. You need Python 3.11+ and Git 2.36+. The commands below use a fresh local Git project. The first and last steps run only the demo's test suites and edit its synthetic files.
 
 ```sh
-python3 continuity-0.2.0rc1.pyz demo start gatehouse --yes
-python3 continuity-0.2.0rc1.pyz demo resume gatehouse
-python3 continuity-0.2.0rc1.pyz --repo gatehouse dashboard --open
-python3 continuity-0.2.0rc1.pyz demo finish gatehouse --yes
-python3 continuity-0.2.0rc1.pyz --repo gatehouse status --strict
+python3 continuity-0.2.0rc2.pyz demo start gatehouse --yes
+python3 continuity-0.2.0rc2.pyz demo resume gatehouse
+python3 continuity-0.2.0rc2.pyz --repo gatehouse dashboard --open
+python3 continuity-0.2.0rc2.pyz demo finish gatehouse --yes
+python3 continuity-0.2.0rc2.pyz --repo gatehouse status --strict
 ```
 
-On Windows replace `python3` with `py -3.12`. From a source checkout, replace `python3 continuity-0.2.0rc1.pyz` with `uv run continuity`. Use the same interpreter and local state directory for all steps.
+On Windows replace `python3` with `py -3.12`. From a source checkout, replace `python3 continuity-0.2.0rc2.pyz` with `uv run continuity`. Use the same interpreter and local state directory for all steps.
 
 1. Inspect the **claimed** task, the **failed** boundary check and both sessions that cite `expiry.py`.
 2. Compare the requirement with the latest test exit. The first editor used an inclusive upper bound. The correct condition is `issued <= now < issued + ttl`.
-3. The scripted repair closes the old sessions, edits the synthetic clock, reruns the two checks and saves a new checkpoint. Two tasks become verified and the documentation task remains pending.
+3. The scripted repair closes the old sessions, edits the synthetic clock and reruns the two checks. It records why the boundary failed and explicitly resolves the failure and its pending action with the new pass. The new checkpoint leaves two tasks verified and the documentation task pending. Inspect **Follow-ups** for the action history.
 4. Run `git -C gatehouse diff -- expiry.py` to see the actual change. Recreate the dashboard to see updated results.
 
 [Before the repair](before.json) and [after the repair](after.json) are recorded JSON handoffs from a synthetic run. They contain no authorization to run commands. IDs can vary when additional events are recorded.

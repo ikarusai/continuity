@@ -38,3 +38,52 @@ def test_actual_events_and_views_match_published_schemas(project):
         handoff.validate({**doc, "exec": ["shell"]})
     with pytest.raises(ValidationError):
         v.validate({**project.store.inspect()[0], "data": {"arbitrary": True}})
+
+
+def test_mixed_history_and_handoff_contracts(repo, project):
+    from continuity.example import finish, start
+    from continuity.store import EVENT_TYPES
+
+    old = project.record("legacy", "requirement", "Originally recorded", developer=True)
+    project.record("runtime", "dependency", "UTC", paths=["clock.py"], developer=True)
+    project.reanchor("runtime", "Reviewed", approved=True)
+    project.record(
+        "duration",
+        "constraint",
+        "Max duration",
+        developer=True,
+        scope="prod",
+        topic="ttl",
+        value="<= 20 min",
+    )
+    project.record("work", "task", "UTC implementation", depends_on=["runtime", "duration"])
+    cp = project.checkpoint(task="work", pending=["Check conversion"])
+    key = f"action-{cp['seq']}-1"
+    project.resolve(key, "Converted", approved=True)
+    project.reopen(key, "Check limits", approved=True)
+    assert old["v"] == 1 and project.store.inspect()[old["seq"] - 1] == old
+    assert cp["v"] == 2
+    versions = {
+        1: validator("event"),
+        2: Draft202012Validator(
+            json.loads((ROOT / "schemas" / "event-v2.schema.json").read_text())
+        ),
+    }
+    Draft202012Validator.check_schema(versions[2].schema)
+    for version, contract in versions.items():
+        assert set(contract.schema["properties"]["type"]["enum"]) == EVENT_TYPES[version]
+    demo_path = repo.parent / "gatehouse"
+    start(demo_path, approved=True)
+    demo = finish(demo_path, approved=True)
+    status, handoff = validator("status"), validator("handoff")
+    for engine in (project, demo):
+        events = engine.store.inspect()
+        for event in events:
+            versions[event["v"]].validate(event)
+        status.validate(engine.status())
+        for budget in (350, 8000):
+            handoff.validate(
+                engine.bundle("UTC implementation", budget=budget, as_json=True).document
+            )
+    for name in ("before", "after"):
+        handoff.validate(json.loads((ROOT / "demo" / (name + ".json")).read_text(encoding="utf-8")))

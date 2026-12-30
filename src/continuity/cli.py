@@ -64,7 +64,14 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("text")
     p.add_argument("--developer", action="store_true", help="assert explicit developer authority")
     p.add_argument("--topic", default="", help="shared decision key for conflict detection")
-    p.add_argument("--value", default="", help="normalized topic value")
+    p.add_argument("--value", default="", help="topic choice or numeric bound such as '< 15 min'")
+    p.add_argument("--scope", default="", help="compare this topic only within a named scope")
+    p.add_argument(
+        "--observe",
+        action=argparse.BooleanOptionalAction,
+        help="track Git changes to the named paths (default for dependencies with paths)",
+    )
+    p.add_argument("--evidence", help="also bind the observation to a current passing run")
     p.add_argument("--why", default="", help="required for a decision")
     p.add_argument("--reject", action="append", default=[], help="rejected alternative, repeatable")
     p.add_argument("--depends-on", action="append", default=[], help="prerequisite ID, repeatable")
@@ -83,6 +90,16 @@ def parser() -> argparse.ArgumentParser:
     choice.add_argument("--depends-on", action="append", default=[])
     choice.add_argument("--none", action="store_true", help="explicitly clear prerequisites")
     p = cmd(
+        "reanchor",
+        "Recheck an implementation observation at the current revision",
+        versioned=True,
+        confirm=True,
+    )
+    p.add_argument("id")
+    p.add_argument("--why", required=True)
+    p.add_argument("--evidence", help="current passing run")
+    paths(p)
+    p = cmd(
         "task",
         "Update progress. Verified requires a passing run linked to this task",
         versioned=True,
@@ -91,12 +108,25 @@ def parser() -> argparse.ArgumentParser:
     p.add_argument("status", choices=PROGRESS)
     p.add_argument("--evidence", help="run ID from verify --task ID")
     p.add_argument("--note", default="")
-    p = cmd("failure", "Remember a failed approach and what happened")
+    p = cmd("failure", "Remember a failed approach and what happened", versioned=True)
     p.add_argument("error")
     p.add_argument("--attempt", required=True)
     p.add_argument("--outcome", required=True)
     p.add_argument("--task")
+    p.add_argument("--run", help="link the observed failed run for this task")
     paths(p)
+    for name in ("resolve", "reopen"):
+        p = cmd(
+            name,
+            name.capitalize() + " a reported failure or pending action",
+            versioned=True,
+            confirm=True,
+        )
+        p.add_argument("id", help="failure-N or action-N-M from status")
+        p.add_argument("--why", required=True, help="describe the fix or reason for reopening")
+        if name == "resolve":
+            p.add_argument("--cause", default="", help="cause of the reported failure")
+            p.add_argument("--evidence", help="later passing run covering the failed checks")
     sessions = cmd(
         "session", "Declare or close an agent's editing scope", json_out=False
     ).add_subparsers(dest="action", required=True)
@@ -115,6 +145,7 @@ def parser() -> argparse.ArgumentParser:
         versioned=True,
     )
     p.add_argument("--session")
+    p.add_argument("--task", help="associate this checkpoint and its pending actions with a task")
     p.add_argument("--note", default="", help="reported context, never proof of completion")
     p.add_argument("--pending", action="append", default=[])
     p.add_argument("--milestone", action="append", default=[], help="verified task ID, repeatable")
@@ -194,12 +225,17 @@ def format_status(view: Json) -> str:
             continue
         label = row["status"] or row["authority"]
         evidence = f" [{row['evidence']}]" if row["evidence"] else ""
-        lines.append(f"  {label:10} {row['kind']} {row['id']}  {row['text']}{evidence}")
+        rule = ""
+        if row["topic"]:
+            scope = "/" + row["scope"] if row.get("scope") else ""
+            rule = f"  [{row['topic']}{scope} {row['value']}]"
+        lines.append(f"  {label:10} {row['kind']} {row['id']}  {row['text']}{rule}{evidence}")
     for run in view["runs"]:
-        if run["latest"]:
+        if run["latest"] or run["task_latest"]:
             stale = " (stale)" if run["stale"] else ""
+            task = f" [{run['task']}]" if run["task"] else ""
             lines.append(
-                f"  {run['id']}  {run['outcome']}{stale}  "
+                f"  {run['id']}{task}  {run['outcome']}{stale}  "
                 + " ".join(c["name"] for c in run["checks"])
             )
     for session in view["sessions"]:
@@ -207,12 +243,18 @@ def format_status(view: Json) -> str:
             lines.append(
                 f"  session {session['id']}  {session['agent']}  " + " ".join(session["paths"])
             )
+    for failure in view["failures"]:
+        if failure["worktree"] == view["worktree"]:
+            lines.append(f"  {failure['id']}  {failure['status']}  {failure['error']}")
+            if resolution := failure["resolution"]:
+                proof = resolution["evidence"] or "developer review"
+                lines.append(f"    {resolution['why']} [{proof}]")
+    for action in view.get("actions", []):
+        if action["worktree"] == view["worktree"] and action["status"] != "resolved":
+            lines.append(f"  {action['id']}  {action['status']}  {action['text']}")
     for row in reversed(view["checkpoints"]):
         if row["worktree"] == view["worktree"]:
-            lines.append(
-                f"  checkpoint {row['seq']}  "
-                + " · ".join(filter(None, [row["note"], *row["pending"]]))
-            )
+            lines.append(f"  checkpoint {row['seq']}  {row['note']}".rstrip())
             break
     if not view["records"]:
         lines.append("No records yet. Add a requirement or task with continuity record.")
@@ -377,6 +419,9 @@ def dispatch(a) -> int:
                     developer=a.developer,
                     topic=a.topic,
                     value=a.value,
+                    scope=a.scope,
+                    observe=a.observe,
+                    evidence=a.evidence,
                     why=a.why,
                     rejected=a.reject,
                     supersedes=a.supersedes,
@@ -391,10 +436,29 @@ def dispatch(a) -> int:
             )
         case "relink":
             _emit(p.relink(a.id, a.depends_on, a.why, approved=a.yes, expected=a.at), a)
+        case "reanchor":
+            _emit(
+                p.reanchor(
+                    a.id, a.why, paths=a.path, evidence=a.evidence, approved=a.yes, expected=a.at
+                ),
+                a,
+            )
         case "task":
             _emit(p.task(a.id, a.status, evidence=a.evidence, note=a.note, expected=a.at), a)
         case "failure":
-            _emit(p.failure(a.error, a.attempt, a.outcome, task=a.task, paths=a.path), a)
+            event = p.failure(
+                a.error, a.attempt, a.outcome, task=a.task, paths=a.path, run=a.run, expected=a.at
+            )
+            _emit(event, a, f"Recorded failure-{event['seq']}")
+        case "resolve":
+            _emit(
+                p.resolve(
+                    a.id, a.why, cause=a.cause, evidence=a.evidence, approved=a.yes, expected=a.at
+                ),
+                a,
+            )
+        case "reopen":
+            _emit(p.reopen(a.id, a.why, approved=a.yes, expected=a.at), a)
         case "session":
             if a.action == "start":
                 _emit(p.start(a.id, a.agent, a.path, expected=a.at), a)
@@ -403,6 +467,7 @@ def dispatch(a) -> int:
         case "checkpoint":
             result = p.checkpoint(
                 session=a.session,
+                task=a.task,
                 note=a.note,
                 pending=a.pending,
                 paths=a.path,

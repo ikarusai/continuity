@@ -11,7 +11,8 @@ from continuity.privacy import Policy
 
 
 def populate(project):
-    for i in range(14):
+    # Leave more than one budget of records even after grouping identical metadata.
+    for i in range(36):
         project.record(f"copy-{i}", "convention", f"Keep page {i} readable.", developer=True)
     project.record(
         "clock",

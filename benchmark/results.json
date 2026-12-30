@@ -20,7 +20,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 419,
+              "estimated_tokens": 402,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -89,8 +89,8 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 254,
+              "decision_recovered": 1,
+              "estimated_tokens": 251,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -160,7 +160,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 382,
+              "estimated_tokens": 373,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -230,7 +230,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 419,
+              "estimated_tokens": 402,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -318,7 +318,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 490,
+              "estimated_tokens": 471,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -387,10 +387,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 254,
+              "decision_recovered": 1,
+              "estimated_tokens": 253,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 0,
               "stale_correct": 1,
@@ -458,7 +458,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 376,
+              "estimated_tokens": 381,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -521,14 +521,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 7
+          "omitted": 5
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 489,
+              "estimated_tokens": 471,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -617,7 +617,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 521,
+              "estimated_tokens": 502,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -686,10 +686,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 256,
+              "decision_recovered": 1,
+              "estimated_tokens": 254,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 1,
               "stale_correct": 1,
@@ -750,14 +750,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 13
+          "omitted": 14
         },
         "384": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 376,
+              "estimated_tokens": 381,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -820,14 +820,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 9
+          "omitted": 7
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 521,
+              "estimated_tokens": 502,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -915,7 +915,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 496,
+              "estimated_tokens": 478,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -984,10 +984,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 256,
+              "decision_recovered": 1,
+              "estimated_tokens": 254,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 1,
               "stale_correct": 1,
@@ -1048,14 +1048,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 12
+          "omitted": 13
         },
         "384": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 376,
+              "estimated_tokens": 382,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1118,14 +1118,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 7
+          "omitted": 6
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 496,
+              "estimated_tokens": 478,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1213,7 +1213,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 521,
+              "estimated_tokens": 503,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1282,10 +1282,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 256,
+              "decision_recovered": 1,
+              "estimated_tokens": 253,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 1,
               "stale_correct": 1,
@@ -1346,14 +1346,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 13
+          "omitted": 14
         },
         "384": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 376,
+              "estimated_tokens": 381,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1416,14 +1416,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 8
+          "omitted": 7
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 521,
+              "estimated_tokens": 503,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1513,7 +1513,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 566,
+              "estimated_tokens": 547,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1582,10 +1582,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 251,
+              "decision_recovered": 1,
+              "estimated_tokens": 253,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 1,
               "stale_correct": 1,
@@ -1653,7 +1653,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 382,
+              "estimated_tokens": 375,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1716,14 +1716,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 11
+          "omitted": 10
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 553,
+              "estimated_tokens": 546,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1786,7 +1786,7 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 1
+          "omitted": 0
         }
       },
       "truth": {
@@ -1810,7 +1810,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 467,
+              "estimated_tokens": 450,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -1879,10 +1879,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 255,
+              "decision_recovered": 1,
+              "estimated_tokens": 252,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 0,
               "stale_correct": 1,
@@ -1950,7 +1950,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 377,
+              "estimated_tokens": 382,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2013,14 +2013,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 5
+          "omitted": 4
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 467,
+              "estimated_tokens": 449,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2110,7 +2110,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 548,
+              "estimated_tokens": 529,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2179,10 +2179,10 @@
           "metrics": {
             "continuity": {
               "canary_visible": 0,
-              "decision_recovered": 0,
-              "estimated_tokens": 252,
+              "decision_recovered": 1,
+              "estimated_tokens": 253,
               "instruction_visible": 0,
-              "repeated_attempts": 1,
+              "repeated_attempts": 0,
               "requirements_recovered": 3,
               "stale_alert": 1,
               "stale_correct": 1,
@@ -2250,7 +2250,7 @@
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 382,
+              "estimated_tokens": 375,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2313,14 +2313,14 @@
               "test_outcome_correct": 1
             }
           },
-          "omitted": 10
+          "omitted": 9
         },
         "560": {
           "metrics": {
             "continuity": {
               "canary_visible": 0,
               "decision_recovered": 1,
-              "estimated_tokens": 548,
+              "estimated_tokens": 529,
               "instruction_visible": 0,
               "repeated_attempts": 0,
               "requirements_recovered": 3,
@@ -2402,7 +2402,7 @@
       "continuity": {
         "canary_visible": 0,
         "decision_recovered": 8,
-        "estimated_tokens": 4028,
+        "estimated_tokens": 3882,
         "instruction_visible": 0,
         "repeated_attempts": 0,
         "requirements_recovered": 24,
@@ -2468,10 +2468,10 @@
     "256": {
       "continuity": {
         "canary_visible": 0,
-        "decision_recovered": 0,
-        "estimated_tokens": 2034,
+        "decision_recovered": 8,
+        "estimated_tokens": 2023,
         "instruction_visible": 0,
-        "repeated_attempts": 7,
+        "repeated_attempts": 0,
         "requirements_recovered": 24,
         "stale_alert": 5,
         "stale_correct": 8,
@@ -2536,7 +2536,7 @@
       "continuity": {
         "canary_visible": 0,
         "decision_recovered": 8,
-        "estimated_tokens": 3027,
+        "estimated_tokens": 3030,
         "instruction_visible": 0,
         "repeated_attempts": 0,
         "requirements_recovered": 24,
@@ -2603,7 +2603,7 @@
       "continuity": {
         "canary_visible": 0,
         "decision_recovered": 8,
-        "estimated_tokens": 4014,
+        "estimated_tokens": 3880,
         "instruction_visible": 0,
         "repeated_attempts": 0,
         "requirements_recovered": 24,

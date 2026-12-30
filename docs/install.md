@@ -8,9 +8,9 @@ Check the supplied `SHA256SUMS` against the candidate you received. A checksum d
 
 | Platform | Check | Run |
 | --- | --- | --- |
-| macOS | `shasum -a 256 -c SHA256SUMS` | `python3 continuity-0.2.0rc1.pyz --version` |
-| Linux | `sha256sum -c SHA256SUMS` | `python3 continuity-0.2.0rc1.pyz --version` |
-| Windows PowerShell | `Get-FileHash .\continuity-0.2.0rc1.pyz -Algorithm SHA256` | `py -3.12 .\continuity-0.2.0rc1.pyz --version` |
+| macOS | `shasum -a 256 -c SHA256SUMS` | `python3 continuity-0.2.0rc2.pyz --version` |
+| Linux | `sha256sum -c SHA256SUMS` | `python3 continuity-0.2.0rc2.pyz --version` |
+| Windows PowerShell | `Get-FileHash .\continuity-0.2.0rc2.pyz -Algorithm SHA256` | `py -3.12 .\continuity-0.2.0rc2.pyz --version` |
 
 On Windows compare the displayed hash with the corresponding manifest entry. Select a supported Python version installed on your machine. Git for Windows should be available to native processes. For installations where `python3` resolves to an older system Python, substitute a current interpreter, such as `python3.12`. The zipapp includes the dashboard and demo. It runs without downloading Python packages.
 
@@ -21,7 +21,7 @@ On macOS and Linux, from the candidate folder, create an isolated environment an
 ```sh
 python3 -m venv "$HOME/.venvs/continuity"
 . "$HOME/.venvs/continuity/bin/activate"
-python -m pip install --no-index --no-deps ./ikarus_continuity_cli-0.2.0rc1-py3-none-any.whl
+python -m pip install --no-index --no-deps ./ikarus_continuity_cli-0.2.0rc2-py3-none-any.whl
 continuity --version
 ```
 
@@ -29,7 +29,7 @@ On Windows use PowerShell. The following commands work without activating a scri
 
 ```powershell
 py -3.12 -m venv "$HOME\.venvs\continuity"
-& "$HOME\.venvs\continuity\Scripts\python.exe" -m pip install --no-index --no-deps .\ikarus_continuity_cli-0.2.0rc1-py3-none-any.whl
+& "$HOME\.venvs\continuity\Scripts\python.exe" -m pip install --no-index --no-deps .\ikarus_continuity_cli-0.2.0rc2-py3-none-any.whl
 & "$HOME\.venvs\continuity\Scripts\continuity.exe" --version
 ```
 

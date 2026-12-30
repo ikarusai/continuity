@@ -194,10 +194,14 @@ def test_recovery_cannot_overwrite_another_projects_healthy_database(project, tm
     assert not list(project.store.directory.glob("quarantine-*"))
 
 
-def test_unknown_future_event_contract_cannot_be_treated_as_corruption(project):
+@pytest.mark.parametrize(
+    "payload",
+    ['{"v":2}', '{"v":3,"type":"failure"}', '{"v":2,"type":"future"}', '{"v":1,"type":"future"}'],
+)
+def test_unknown_future_event_contract_cannot_be_treated_as_corruption(project, payload):
     backup = project.store.backup()
     with sqlite3.connect(project.store.path) as db:
-        db.execute("INSERT INTO events VALUES(2,?,?)", ('{"v":2}', "future"))
+        db.execute("INSERT INTO events VALUES(2,?,?)", (payload, "future"))
     db.close()
     original = project.store.path.read_bytes()
     with pytest.raises(Error, match="Newer event"):

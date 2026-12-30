@@ -8,11 +8,13 @@ from dataclasses import dataclass, field
 from functools import cache
 from graphlib import CycleError, TopologicalSorter
 
+from . import constraints, experience
 from .base import Error, Json
 
 KINDS = ("requirement", "constraint", "convention", "decision", "dependency", "task", "issue")
 PROGRESS = ("pending", "claimed", "failed", "verified")
 ACTIVE = "active"
+Comparison = str | bool | constraints.Bound
 
 
 def _row(event: Json) -> Json:
@@ -33,7 +35,7 @@ class State:
     sessions: dict[str, Json] = field(default_factory=dict)
     checkpoints: list[Json] = field(default_factory=list)
     runs: dict[str, Json] = field(default_factory=dict)
-    failures: list[Json] = field(default_factory=list)
+    experiences: dict[str, Json] = field(default_factory=dict)
     configs: dict[tuple[str, str], str | None] = field(default_factory=dict)
     config_updated: dict[tuple[str, str], int] = field(default_factory=dict)
     reviewed: dict[str, int] = field(default_factory=dict)
@@ -71,9 +73,12 @@ class State:
             "memory.add",
             "memory.review",
             "memory.relink",
+            "memory.anchor",
             "policy.exclude",
             "task.update",
             "failure",
+            "experience.resolve",
+            "experience.reopen",
         }:
             self.memory_revision = seq
         if kind == "memory.add":
@@ -84,7 +89,7 @@ class State:
                 "state": ACTIVE,
                 "replaced_by": None,
                 "status": "pending" if data["kind"] in {"issue", "task"} else None,
-                "evidence": None,
+                "evidence": data.get("anchor", {}).get("evidence"),
                 "progress_note": "",
                 "updated": seq,
             }
@@ -102,6 +107,14 @@ class State:
                     row["supersedes"] = target
             else:
                 row["state"] = "dismissed"
+        elif kind == "memory.anchor":
+            subject = data["id"]
+            self.records[subject].update(
+                paths=data["paths"],
+                anchor=data["anchor"],
+                evidence=data["anchor"]["evidence"],
+                updated=seq,
+            )
         elif kind == "memory.relink":
             subject = data["id"]
             self.reviewed[subject] = seq
@@ -123,10 +136,20 @@ class State:
             self.settings.update(data)
         elif kind == "failure":
             subject = data["task"] or ""
-            self.failures.append(_row(event))
+            key = f"failure-{seq}"
+            self.experiences[key] = {**_row(event), "id": key, "resolution": None}
+        elif kind in {"experience.resolve", "experience.reopen"}:
+            subject = data["id"]
+            field_name = "resolution" if kind == "experience.resolve" else "reopening"
+            self.experiences[subject][field_name] = {
+                "seq": seq,
+                **{k: v for k, v in data.items() if k != "id"},
+            }
         elif kind == "checkpoint":
             subject = data["session"] or ""
             self.checkpoints.append(_row(event))
+            for action in experience.actions(self.checkpoints[-1]):
+                self.experiences[action["id"]] = action
             if subject:
                 session = self.sessions[subject]
                 session.update(
@@ -168,10 +191,16 @@ class State:
             detail = data["text"]
         elif kind == "memory.review":
             detail = data["action"]
+        elif kind == "memory.anchor":
+            detail = data["why"]
         elif kind == "memory.relink":
             detail = data["why"] + " · " + (", ".join(data["depends_on"]) or "no prerequisites")
         elif kind == "failure":
             detail = data["error"]
+        elif kind in {"experience.resolve", "experience.reopen"}:
+            detail = " · ".join(
+                filter(None, (data.get("cause"), data["why"], data.get("evidence")))
+            )
         elif kind == "checkpoint":
             detail = data["note"]
         elif kind == "session.start":
@@ -231,7 +260,7 @@ class State:
                     if name in invalid:
                         reasons.append("invalid-check")
                     if run["task"]:
-                        latest_by_task.setdefault((run["task"], name), run["outcome"])
+                        latest_by_task.setdefault((run["task"], name), run["id"])
                     if name in latest:
                         newer.add(latest[name])
                     else:
@@ -245,9 +274,18 @@ class State:
                     "current": not reasons and run["outcome"] == "passed",
                     "latest": local
                     and any(latest.get(c["name"]) == run["id"] for c in run["checks"]),
+                    "task_latest": local
+                    and any(
+                        latest_by_task.get((run["task"], c["name"])) == run["id"]
+                        for c in run["checks"]
+                    ),
                 }
             )
-        blocked = {task for (task, _), outcome in latest_by_task.items() if outcome != "passed"}
+        blocked = {
+            task
+            for (task, _), key in latest_by_task.items()
+            if self.runs[key]["outcome"] != "passed"
+        }
         for view in result:
             if view["current"] and view["task"] in blocked:
                 view["stale"].append("task-check-not-passing")
@@ -260,7 +298,7 @@ def finding(code: str, message: str, *ids: str, paths: list[str] | None = None) 
 
 
 def _norm(text: str) -> str:
-    return " ".join(re.findall(r"[\w.-]+", text.lower())).strip(".")
+    return " ".join(re.findall(r"[\w.-]+|[<>=!≤≥≠]+", text.lower())).strip(".")
 
 
 def _polarity(text: str) -> tuple[str, bool]:
@@ -292,7 +330,7 @@ def _polarity(text: str) -> tuple[str, bool]:
     return base, negated
 
 
-def _disagreements(group: list[tuple[str, str | bool]]) -> Iterator[tuple[str, str]]:
+def _disagreements(group: list[tuple[str, Comparison]]) -> Iterator[tuple[str, str]]:
     """Yield unequal pairs in record order, skipping runs of equal values."""
     # Each jump passes a whole run. Two skipped runs must have at least one
     # differing row between them, so work is linear in rows plus reported pairs.
@@ -310,51 +348,103 @@ def _disagreements(group: list[tuple[str, str | bool]]) -> Iterator[tuple[str, s
                 j += 1
 
 
-def contradictions(rows: list[Json]) -> list[Json]:
-    """Explicit topic disagreement, plus a deliberately narrow opposite-wording heuristic."""
+def contradictions(rows: list[Json], *, blockers: dict[str, list[str]] | None = None) -> list[Json]:
+    """Advisories include suggestions. Only proven, approved conflicts block work."""
     issues = []
-    by_topic: dict[str, list[tuple[str, str | bool]]] = {}
-    by_words: dict[str, list[tuple[str, str | bool]]] = {}
+    by_topic: dict[tuple[str, str], list[tuple[str, Comparison]]] = {}
+    by_words: dict[tuple[str, str], list[tuple[str, Comparison]]] = {}
+    numeric: dict[str, constraints.Bound] = {}
+    approved = set()
+    categorical = set()
     seen = set()
     for row in rows:
-        if row["state"] != ACTIVE or row["kind"] in {"task", "issue"}:
+        if row["state"] != ACTIVE or row["kind"] in {"task", "issue"} or row.get("quarantined"):
             continue
-        key, topic = row["id"], row["topic"]
+        key, topic, scope = row["id"], row["topic"], row.get("scope", "")
         if topic:
-            value = _norm(row["value"] or row["text"])
-            by_topic.setdefault(topic, []).append((key, value))
+            value = row["value"]
+            if row.get("authority") == "developer":
+                approved.add(key)
+            if bound := constraints.parse(value):
+                numeric[key] = bound
+            elif constraints.label(value):
+                categorical.add(key)
+            # Preserve decimal points and units in mixed groups with unsupported labels.
+            by_topic.setdefault((topic, scope), []).append(
+                (key, bound or _norm(value or row["text"]))
+            )
         base, negative = _polarity(row["text"])
         if base:
-            by_words.setdefault(base, []).append((key, negative))
+            by_words.setdefault((base, scope), []).append((key, negative))
+
     for groups, exact in ((by_topic, True), (by_words, False)):
-        for name, group in groups.items():
+        for (name, scope), group in groups.items():
             if len(group) < 2:
                 continue
             message = (
-                "Conflicting values for " + name
+                "Conflicting values for " + name + (" in " + scope if scope else "")
                 if exact
                 else "Possible opposite instructions. Review the wording."
             )
-            for pair in _disagreements(group):
-                if pair not in seen:
-                    seen.add(pair)
-                    issues.append(finding("contradiction", message, *pair))
+            bounds = [(k, numeric[k]) for k, _ in group if k in numeric] if exact else []
+            same_units = len(bounds) == len(group) and len({b.dimension for _, b in bounds}) == 1
+            pairs = constraints.disjoint_pairs(bounds) if same_units else _disagreements(group)
+            for a, b in pairs:
+                if (a, b) in seen:
+                    continue
+                certain = exact and a in categorical and b in categorical
+                if exact and a in numeric and b in numeric:
+                    left, right = numeric[a], numeric[b]
+                    if left.dimension == right.dimension:
+                        if not left.conflicts(right):
+                            continue
+                        certain = True
+                if certain and blockers is not None and a in approved and b in approved:
+                    blockers.setdefault(a, []).append(b)
+                    blockers.setdefault(b, []).append(a)
+                seen.add((a, b))
+                issues.append(finding("contradiction", message, a, b))
     return issues
 
 
 def memory_views(
-    state: State, runs: list[Json], stale_legacy: set[str]
+    state: State, runs: list[Json], changed_anchors: set[str]
 ) -> tuple[list[Json], list[Json]]:
     by_run = {run["id"]: run for run in runs}
     issues = []
     rows = []
-    stale = set(stale_legacy)
+    stale = set(changed_anchors)
+    blockers: dict[str, list[str]] = {}
+    conflicts = contradictions(list(state.records.values()), blockers=blockers)
     for record_id in state.dependency_order():
         row = state.records[record_id].copy()
         key = row["id"]
         reasons = []
         if row["state"] == ACTIVE:
-            if key in stale_legacy:
+            reasons.extend("conflict:" + other for other in blockers.get(key, ()))
+            if row.get("anchor"):
+                proof = row["evidence"]
+                if key in changed_anchors:
+                    reasons.append("observation-changed")
+                    issues.append(
+                        finding(
+                            "observation-changed",
+                            "Recheck the implementation against its Git anchor.",
+                            key,
+                            paths=row["paths"],
+                        )
+                    )
+                if proof and not by_run.get(proof, {}).get("current"):
+                    reasons.append("observation-evidence-stale")
+                    issues.append(
+                        finding(
+                            "observation-evidence-stale",
+                            "The observation needs a fresh check.",
+                            key,
+                            proof,
+                        )
+                    )
+            elif key in changed_anchors:
                 reasons.append("legacy-anchor-changed")
                 issues.append(
                     finding(
@@ -414,7 +504,7 @@ def memory_views(
         row["review"] = reasons
         rows.append(row)
     rows.sort(key=lambda row: row["seq"])
-    return rows, issues + contradictions(rows)
+    return rows, issues + conflicts
 
 
 def checkpoint_checks(runs: list[Json]) -> list[Json]:

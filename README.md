@@ -6,7 +6,7 @@ A previous editor says the bug is fixed. Its test exited 1. Another agent is wor
 
 Continuity is a local CLI and offline dashboard for Git projects. It works with Claude Code, Codex, ChatGPT, local models, or a human picking up a branch. The runtime needs Python 3.11+ and Git. It has no third-party Python dependencies, account, API key, telemetry, or background service.
 
-[Watch the 45-second demo](docs/media/resume.mp4) · [Install](docs/install.md) · [CLI guide](docs/cli.md) · [Integrations](docs/integrations.md) · [Measured results](benchmark/README.md)
+[Watch the 45-second demo](docs/media/resume.mp4) · [Install](docs/install.md) · [CLI guide](docs/cli.md) · [Integrations](docs/integrations.md) · [How memory works](docs/reasoning.md) · [Measured results](benchmark/README.md)
 
 ![Gatehouse dashboard showing a failed check, two overlapping sessions and a saved next step](docs/media/dashboard.png)
 
@@ -26,7 +26,7 @@ uv run continuity --repo gatehouse status --strict
 
 The first session leaves an inclusive expiry comparison, a failed boundary test and a claim of success. The second corrects the comparison and reruns both checks. The documentation task stays open. [Reproduce a process exit during a write](demo/README.md) · [Failed check](docs/media/checks.png) · [Resumed dashboard](docs/media/resumed.png) · [Mobile view](docs/media/mobile.png)
 
-For a download with no package installation, use `python3 continuity-0.2.0rc1.pyz` in place of `uv run continuity`. On Windows use `py -3.12` with the same archive. See [platform status and checksums](docs/install.md).
+For a download with no package installation, use `python3 continuity-0.2.0rc2.pyz` in place of `uv run continuity`. On Windows use `py -3.12` with the same archive. See [platform status and checksums](docs/install.md).
 
 ## Use it on your project
 
@@ -36,7 +36,7 @@ Install the CLI from the reviewed checkout with `uv tool install .`, then open a
 continuity init
 continuity record ttl requirement "Reject sessions at exactly 900 seconds" --developer
 continuity record clock decision "Use integer UTC seconds" --developer --why "Avoid rounding at the deadline" --reject "Local time"
-continuity record auth task "Fix the authentication cutoff" --depends-on ttl --path auth.py
+continuity record auth task "Fix the authentication cutoff" --depends-on ttl --depends-on clock --path auth.py
 continuity session start morning --agent editor --path auth.py
 continuity check add unit -- python -m unittest discover
 continuity verify --task auth --dry-run
@@ -47,7 +47,7 @@ Review the result. If the run passed and covers the task, use its ID to close th
 
 ```sh
 continuity failure "Boundary assertion failed" --task auth --attempt "Rounded elapsed minutes" --outcome "Still inclusive"
-continuity checkpoint --session morning --pending "Compare integer seconds and replay unit"
+continuity checkpoint --session morning --task auth --pending "Compare integer seconds and replay unit"
 continuity session end morning
 continuity context --task "Fix authentication" --budget 8000
 continuity handoff --to claude-code --task auth --json
@@ -60,6 +60,9 @@ After a successful rerun, `continuity task auth verified --evidence run-12` link
 | Concern | Behavior |
 | --- | --- |
 | Requirements and decisions | Suggestions stay separate. An explicit developer action accepts, dismisses, or supersedes a record. Prerequisites carry review warnings forward. |
+| Task lookup | Describe a symptom or give an ID. Continuity follows linked prerequisites and flags ambiguous matches or missing proof. |
+| Implementation facts | Path-linked dependencies can flag changes to observed code. Incompatible approved rules block completion on the affected tasks. |
+| Follow-ups | Keep unresolved actions across checkpoints. Link failed checks to reviewed fixes and reopen them on a regression. |
 | Work in progress | Checkpoints capture branch, revision, changed paths, fingerprints, open tasks and current checks. Active sessions can warn about overlapping edits and divergent worktrees. |
 | Proof of completion | A task needs a linked passing run from the same worktree and snapshot. A note, a clean Git tree, or an imported closed flag cannot verify it. |
 | Context size | Ranked records, file references, warnings and failure history compete for one budget. The count covers the complete serialized output. Omitted records are counted. |
@@ -89,20 +92,20 @@ A private SQLite database lives outside the checkout. Linked worktrees share an 
 
 The synthetic Gatehouse fixture compares a last note, a bounded transcript tail, a full transcript, a carefully maintained manual note and a Continuity handoff. Real Git worktrees and Python tests supply the observations. A fixed reader measures which facts survive and reruns a known bad approach when its failure record is missing.
 
-In the longer eight-case run, the 560-token setting retained 24 of 24 required facts and all eight current decisions using 4,451 estimated tokens in total. The full transcripts retained those too, using 9,480. The maintained notes used just 840 but missed three file changes that left short Git status unchanged. At 256 estimated tokens Continuity lost three required facts and all eight decisions.
+In the longer eight-case run, the 560-token setting retained 24 of 24 required facts and all eight current decisions using 4,392 estimated tokens in total. The full transcripts retained those too, using 9,480. The maintained notes used just 840 but missed three file changes that left short Git status unchanged. At 256 estimated tokens per handoff, Continuity retained all 24 facts, eight decisions and eight prior approaches. Some approaches were short, labeled excerpts.
 
 A second fixture tests retrieval across 24 sessions and 12 related tasks in one module. See the [complete budget sweeps, raw measurements and limitations](benchmark/README.md). These are synthetic retrieval results. No model was evaluated.
 
-The [runtime comparison](benchmark/README.md#runtime-comparison) measures fresh CLI processes on six synthetic histories. It checks that status, context and handoffs remain byte-identical to the previous implementation and reports both macOS and Linux timings.
+The earlier [runtime comparison](benchmark/README.md#runtime-comparison) measures fresh CLI processes on six synthetic histories. It checks that status, context and handoffs remain byte-identical to the previous implementation and reports both macOS and Linux timings.
 
 ## Limits and roadmap
 
-- Automatic contradiction checks cover shared topic values, changed dependencies and simple opposite wording. A developer resolves ambiguity.
+- Automatic comparisons cover explicit quantities, bounds and single-choice labels within matching topics and scopes. A developer resolves ambiguous wording. Task discovery depends on word overlap and recorded links.
 - Checks run with your account's permissions. Review the executable, project code and arguments. A passing command establishes its exit status within the observed scope. Test quality is your responsibility.
 - The default meter estimates tokens from UTF-8 bytes. It cannot predict a provider's exact context accounting.
 - A local snapshot can go stale as soon as another editor writes. Recheck before editing. Redaction is best effort.
 - Planned work includes richer retrieval evaluation across independent projects, reviewed cross-clone exchange, and stronger platform-specific process containment.
 
-**Local release candidate 0.2.0rc1** · [Verification](docs/verification.md) · [Build and checksums](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Apache-2.0](LICENSE)
+**Local release candidate 0.2.0rc2** · [Verification](docs/verification.md) · [Build and checksums](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Apache-2.0](LICENSE)
 
 The integration names identify compatible workflows. No provider affiliation or endorsement is implied.

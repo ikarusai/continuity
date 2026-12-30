@@ -9,6 +9,7 @@ const symbols = {
   timeline: 'M4 12a8 8 0 1 0 2-5M3 3v5h5M12 7v5l3 2',
   sessions: 'M8 4a3 3 0 1 0 .1 0M2 20v-2a6 5 0 0 1 12 0v2M16 4a3 3 0 0 1 0 6m1 3a5 5 0 0 1 5 5v2',
   tasks: 'M5 4h14v16H5zM8 11l3 3 5-6',
+  actions: 'M4 7h13l-3-3m3 3-3 3M20 17H7l3 3m-3-3 3-3',
   decisions: 'M12 2 3 11l9 10 9-10zM9 11l2 2 4-4',
   memory: 'M12 6Q6 2 2 4v15q6-2 10 2 4-4 10-2V4q-4-2-10 2v15',
   files: 'M3 5h7l2 3h9v12H3ZM3 10h18',
@@ -65,9 +66,9 @@ const humanTime = (stamp) =>
   new Date(stamp).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' }) +
   ' UTC'
 const tone = (label) =>
-  ['failed', 'unstable', 'review', 'error', 'stale', 'timeout'].includes(label)
+  ['failed', 'unstable', 'review', 'error', 'stale', 'timeout', 'needs-review', 'reopened'].includes(label)
     ? 'bad'
-    : ['passed', 'verified', 'current', 'open', 'developer'].includes(label)
+    : ['passed', 'verified', 'current', 'open', 'developer', 'resolved'].includes(label)
       ? 'good'
       : ['pending', 'claimed', 'suggestion', 'unfinished'].includes(label)
         ? 'warn'
@@ -80,9 +81,11 @@ const changedByPath = new Map(state.git.files.map((file) => [file.path, file]))
 const tasks = active.filter((row) => row.status)
 const openTasks = tasks.filter((row) => row.status !== 'verified')
 const activeSessions = state.sessions.filter((row) => !row.ended)
-const latest = state.runs.filter((row) => row.latest)
+const latest = state.runs.filter((row) => row.latest || row.task_latest)
 const checkpoints = state.checkpoints.filter((row) => row.worktree === state.worktree)
 const checkpoint = checkpoints.at(-1)
+const actions = (state.actions || []).filter((row) => row.worktree === state.worktree)
+const pending = actions.filter((row) => row.status !== 'resolved')
 const paths = new Map()
 function mention(path, source) {
   if (!paths.has(path)) paths.set(path, new Set())
@@ -94,6 +97,9 @@ const titles = {
   'memory.add': 'Memory added',
   'memory.review': 'Suggestion reviewed',
   'memory.relink': 'Prerequisites reviewed',
+  'memory.anchor': 'Observation reviewed',
+  'experience.resolve': 'Resolution recorded',
+  'experience.reopen': 'Item reopened',
   'session.start': 'Session started',
   'session.end': 'Session closed',
   'task.update': 'Task updated',
@@ -121,6 +127,7 @@ const pages = [
   ['timeline', 'Timeline'],
   ['sessions', 'Sessions', activeSessions.length],
   ['tasks', 'Tasks', openTasks.length],
+  ['actions', 'Follow-ups', pending.length],
   ['decisions', 'Decisions'],
   ['memory', 'Memory'],
   ['files', 'Files'],
@@ -190,7 +197,12 @@ function memoryRow(row) {
     row.progress_note,
     row.evidence ? 'Evidence ' + row.evidence : null,
     row.review.length ? 'Needs review · ' + row.review.join(', ') : null,
-    row.topic ? 'Topic ' + row.topic + (row.value ? ' · ' + row.value : '') : null,
+    row.topic ? ['Topic ' + row.topic, row.scope, row.value].filter(Boolean).join(' · ') : null,
+    row.anchor
+      ? 'Observed at ' +
+        (row.anchor.commit?.slice(0, 12) || 'unborn') +
+        (row.anchor.overlay ? ' with local changes' : '')
+      : null,
   ].filter(Boolean)
   return line(
     row.status ? 'tasks' : row.kind === 'decision' ? 'decisions' : 'memory',
@@ -294,14 +306,16 @@ function overview() {
   content.append(stats)
   const resume = panel('Last checkpoint', checkpoint ? code('#' + checkpoint.seq) : null)
   if (checkpoint) {
-    const note = checkpoint.pending[0] || checkpoint.note || 'No next step recorded.'
-    const extra = checkpoint.pending.length
-      ? [checkpoint.note, ...checkpoint.pending.slice(1)].filter(Boolean).join(' · ')
+    const active = pending.filter((a) => a.seq === checkpoint.seq)
+    const note = active[0]?.text || checkpoint.note || 'No next step recorded.'
+    const extra = active.length
+      ? [checkpoint.note, ...active.slice(1).map((a) => a.text)].filter(Boolean).join(' · ')
       : ''
     resume.append(
       div('callout', p(note), extra ? p(extra) : null),
       div('sub', humanTime(checkpoint.time) + (checkpoint.session ? '  ·  ' + checkpoint.session : '')),
     )
+    if (pending.length > active.length) resume.append(go('actions', 'Open follow-ups · ' + pending.length))
   } else resume.append(p('Run continuity checkpoint to save a point to resume from.'))
   const issues = panel(
     'Needs review',
@@ -378,6 +392,26 @@ function checkRow(run) {
     detail('Recorded evidence', info),
   )
 }
+function experienceRow(row) {
+  const fix = row.resolution
+  const info = [
+    row.failed_run ? 'Observed failure · ' + row.failed_run : null,
+    fix?.cause ? 'Cause · ' + fix.cause : null,
+    fix ? 'Resolution · ' + fix.why : null,
+    fix ? (fix.evidence ? 'Evidence · ' + fix.evidence : 'Developer review') : null,
+    row.regression ? 'Failed again · ' + row.regression : null,
+    row.status === 'reopened' && row.reopening ? row.reopening.why : null,
+    row.retested_by ? 'Retested · ' + row.retested_by + ' · Resolution unconfirmed' : null,
+  ].filter(Boolean)
+  return line(
+    row.error ? 'failure' : 'actions',
+    row.error || row.text,
+    row.error ? 'Tried ' + row.attempt + ' · ' + row.outcome_text : null,
+    [row.id, row.task, ...row.paths, humanTime(row.time)].filter(Boolean),
+    row.status === 'open' ? 'pending' : row.status,
+    detail('Resolution history', info),
+  )
+}
 function listPage(key) {
   const lists = {
     timeline: [[...state.timeline].reverse(), null],
@@ -393,20 +427,12 @@ function listPage(key) {
         ),
     ],
     tasks: [tasks, memoryRow],
+    actions: [[...actions].reverse(), experienceRow],
     decisions: [state.records.filter((r) => r.kind === 'decision').reverse(), memoryRow],
     memory: [state.records.filter((r) => !r.status && r.kind !== 'decision').reverse(), memoryRow],
     files: [[...paths.keys()], fileRow],
     checks: [state.runs, checkRow],
-    failure: [
-      [...state.failures].reverse(),
-      (row) =>
-        line(
-          'failure',
-          row.error,
-          'Tried ' + row.attempt + ' · ' + row.outcome_text,
-          [row.task, ...row.paths, humanTime(row.time)].filter(Boolean),
-        ),
-    ],
+    failure: [[...state.failures].reverse(), experienceRow],
   }
   const [items, draw] = lists[key]
   const filter = el('input')
