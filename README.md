@@ -1,5 +1,11 @@
 # IKARUS Continuity
 
+**Open source · [Apache-2.0](LICENSE) · 0.2.0rc2 source prerelease**
+
+Clone with `git clone https://github.com/ikarusai/continuity.git`, then run `cd continuity`. See [build instructions](docs/release.md) and [tests](CONTRIBUTING.md). No registry installation is required.
+
+**Platform status** — The [candidate workflow](https://github.com/ikarusai/continuity/actions/runs/52892089515) passed its macOS, Ubuntu and audit jobs. All four Windows jobs failed. Windows support remains unverified. The benchmarks use synthetic projects and measure retrieval, with no live AI or productivity testing.
+
 **Resume a coding session with the decisions, open work and test results that still apply.**
 
 A previous editor says the bug is fixed. Its test exited 1. Another agent is working on the same file. Continuity puts all three facts in the next handoff and keeps the task open.
@@ -106,6 +112,6 @@ The earlier [runtime comparison](benchmark/README.md#runtime-comparison) measure
 - A local snapshot can go stale as soon as another editor writes. Recheck before editing. Redaction is best effort.
 - Planned work includes richer retrieval evaluation across independent projects, reviewed cross-clone exchange, and stronger platform-specific process containment.
 
-**Local release candidate 0.2.0rc2** · [Verification](docs/verification.md) · [Build and checksums](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Apache-2.0](LICENSE)
+**Source prerelease 0.2.0rc2** · [Verification](docs/verification.md) · [Build and checksums](docs/release.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Conduct](CODE_OF_CONDUCT.md) · [Apache-2.0](LICENSE)
 
 The integration names identify compatible workflows. No provider affiliation or endorsement is implied.

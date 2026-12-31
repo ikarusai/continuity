@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.0rc2 · Unreleased
+## 0.2.0rc2 · Source prerelease
 
 - Find a task from symptoms, related requirements, paths, failed approaches or check names. Carry its prerequisite chain and cited evidence into a bounded handoff. Flag ambiguous matches and missing evidence.
 - Compare explicit quantities, bounds and labels within a topic and scope. Incompatible approved values block dependent completion even if the underlying test passes.
