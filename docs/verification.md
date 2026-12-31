@@ -1,6 +1,6 @@
 # Candidate verification
 
-This record covers local checks on the standalone 0.2.0rc2 candidate. The [test sources](../tests) and [CI workflow](../.github/workflows/ci.yml) are available for independent verification. The [hosted run for 06b89fe](https://github.com/ikarusai/continuity/actions/runs/52892089515) passed macOS and Ubuntu on Python 3.11–3.14 and the audit job. The overall workflow failed on Windows. No live provider testing or registry publication is claimed.
+The 197-test counts and coverage below describe the original local 0.2.0rc2 candidate before the CLI encoding fix. The [test sources](../tests) and [CI workflow](../.github/workflows/ci.yml) are available for independent verification. The [hosted run for 06b89fe](https://github.com/ikarusai/continuity/actions/runs/52892089515) passed macOS and Ubuntu on Python 3.11–3.14 and the audit job. The overall workflow failed on Windows. No live provider testing or registry publication is claimed.
 
 ## Compatibility
 
@@ -8,7 +8,7 @@ This record covers local checks on the standalone 0.2.0rc2 candidate. The [test 
 | --- | --- |
 | macOS 26.7.3, Apple Silicon, Git 2.54.0 | All 197 tests passed on each of CPython 3.11.15, 3.12.13, 3.13.18 and 3.14.10. The combined statement and branch coverage score was 94% on 3.12.13, the reference for browser checks, timing comparisons and builds. |
 | Alpine Linux 3.22.8, aarch64, Git 2.49.1, Python 3.12.16 | All 197 tests passed in an isolated VM without network access or shared folders. Git ran without optional hook templates. Both Gatehouse variants, Switchyard, the 1,000-record check and the full retrieval and reasoning replay passed. Elapsed times in the new report come from macOS. |
-| Windows | Installation instructions and a CI matrix are supplied. The hosted Windows jobs failed on Python 3.11–3.14 in CLI and scoped-rule tests. Compatibility remains unverified. POSIX-only permission, hook and symlink tests have explicit platform guards. |
+| Windows | Installation instructions and a CI matrix are supplied. The initial Windows jobs failed on Python 3.11–3.14 in CLI and scoped-rule tests. The fix applies UTF-8 to redirected diagnostics and adds a regression test. See [current CI results](https://github.com/ikarusai/continuity/actions/workflows/ci.yml) for individual revisions. POSIX-only permission, hook and symlink tests have explicit platform guards. |
 | Other Linux distributions, CPU architectures and browser engines | Not independently tested. Git 2.36 is the intended lower bound, with newer versions used for the recorded runs. |
 
 ## Test scope

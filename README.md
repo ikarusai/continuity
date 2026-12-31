@@ -4,7 +4,7 @@
 
 Clone with `git clone https://github.com/ikarusai/continuity.git`, then run `cd continuity`. See [build instructions](docs/release.md) and [tests](CONTRIBUTING.md). No registry installation is required.
 
-**Platform status** — The [candidate workflow](https://github.com/ikarusai/continuity/actions/runs/52892089515) passed its macOS, Ubuntu and audit jobs. All four Windows jobs failed. Windows support remains unverified. The benchmarks use synthetic projects and measure retrieval, with no live AI or productivity testing.
+**Platform status** — The [initial candidate workflow](https://github.com/ikarusai/continuity/actions/runs/52892089515) failed on Windows. This revision fixes redirected diagnostic encoding. Check the [Quality workflow](https://github.com/ikarusai/continuity/actions/workflows/ci.yml) for results by platform. The benchmarks use synthetic projects and measure retrieval, with no live AI or productivity testing.
 
 **Resume a coding session with the decisions, open work and test results that still apply.**
 
@@ -15,6 +15,8 @@ Continuity is a local CLI and offline dashboard for Git projects. It works with 
 [Watch the 52-second demo](docs/media/resume.mp4) · [Install](docs/install.md) · [CLI guide](docs/cli.md) · [Integrations](docs/integrations.md) · [How memory works](docs/reasoning.md) · [Before and after](benchmark/reasoning/README.md)
 
 ![Gatehouse dashboard showing a failed check, two overlapping sessions and a saved next step](docs/media/dashboard.png)
+
+This source prerelease is unsigned. [Best-effort support](https://github.com/ikarusai/continuity/issues) · [Report a vulnerability privately](https://github.com/ikarusai/continuity/security/advisories/new)
 
 ## Try a real failure
 

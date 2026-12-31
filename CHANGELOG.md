@@ -2,6 +2,7 @@
 
 ## 0.2.0rc2 · Source prerelease
 
+- Encode redirected CLI diagnostics in UTF-8 so Windows readers can decode handoff counts.
 - Find a task from symptoms, related requirements, paths, failed approaches or check names. Carry its prerequisite chain and cited evidence into a bounded handoff. Flag ambiguous matches and missing evidence.
 - Compare explicit quantities, bounds and labels within a topic and scope. Incompatible approved values block dependent completion even if the underlying test passes.
 - Tie implementation observations to Git paths and optional passing checks. Revalidate a changed observation with `reanchor` and review its dependants.

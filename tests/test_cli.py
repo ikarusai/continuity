@@ -4,6 +4,13 @@ import sys
 from conftest import cli, git
 
 
+def test_redirected_diagnostics_use_utf8(repo, project, monkeypatch):
+    monkeypatch.setenv("PYTHONIOENCODING", "cp1252")
+    result = cli(repo, "handoff", "--task", "Résumé")
+    assert "Résumé" in result.stdout
+    assert " · " in result.stderr
+
+
 def test_two_agents_resume_a_failing_test_and_link_new_evidence(repo, tmp_path):
     """Exercise the installed module as independent, stateless CLI invocations."""
     (repo / "test_clock.py").write_text(

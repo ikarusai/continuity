@@ -4,7 +4,7 @@ Continuity stores local development history and can run commands with the curren
 
 ## Reporting a problem
 
-Use the project's private security advisory channel when available. For a private distribution, contact the maintainer who supplied the candidate through the same private channel. A public reporting address and hosted advisory workflow have not been set up for this local candidate.
+Use [GitHub private vulnerability reporting](https://github.com/ikarusai/continuity/security/advisories/new) for security issues. Use [GitHub Issues](https://github.com/ikarusai/continuity/issues) for best-effort support with non-sensitive questions and bug reports.
 
 Include the version, platform, minimal synthetic reproduction, expected behavior and impact. Remove personal information, access tokens, real project paths and customer data. Never attach a live database, backup, private handoff or unfiltered check log. Avoid public disclosure of an unpatched issue. If a credential was exposed, revoke or rotate it through its issuer and follow your organization's incident process.
 

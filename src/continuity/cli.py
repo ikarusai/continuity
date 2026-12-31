@@ -508,6 +508,8 @@ def dispatch(a) -> int:
 def main(argv=None) -> int:
     if argv is None and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8", newline="\n")
+    if argv is None and hasattr(sys.stderr, "reconfigure"):
+        sys.stderr.reconfigure(encoding="utf-8", errors="backslashreplace", newline="\n")
     args = list(sys.argv[1:] if argv is None else argv)
     command = []
     if "--" in args:
